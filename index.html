@@ -250,6 +250,14 @@ main{position:relative;z-index:1}
 .segm a{text-align:center;padding:9px 4px;border-radius:999px;font-size:13.5px;font-weight:600;background:var(--glass);border:1px solid var(--glass-bd);color:var(--muted);transition:transform 160ms var(--ease-out)}
 .segm a:active{transform:scale(.96)}
 .segm a.on{background:linear-gradient(180deg,#ff4c4c,#d0101c);border-color:transparent;color:#fff;box-shadow:0 0 16px rgba(var(--glow),.55)}
+/* tela de bloqueio (sem link válido) */
+.bloq .topo,.bloq .abas,.bloq #timer{display:none!important}
+.bloqueio{min-height:86vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px 6px}
+.bloqueio h2{font:800 40px/1 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;margin-top:6px}
+.bloqueio p{color:var(--muted);max-width:340px;margin-bottom:8px}
+.bl-ic{width:150px;height:150px;border-radius:50%;position:relative;isolation:isolate}
+.bl-ic::before{content:'';position:absolute;inset:10%;border-radius:50%;background:rgba(var(--glow),.85);filter:blur(20px);z-index:-1;animation:halo 3.4s ease-in-out infinite}
+.bl-ic img{width:100%;height:100%;border-radius:50%}
 /* seletor de modo: Musculação × Cross Training */
 :root{--bc:'Barlow Condensed',Inter,sans-serif}
 .modos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
@@ -597,7 +605,7 @@ function rotear() {
   }
   location.replace('#/inicio');
 }
-addEventListener('hashchange', rotear);
+addEventListener('hashchange', () => { if (!document.body.classList.contains('bloq')) rotear(); });
 
 /* ================= Início ================= */
 function seletorModo() {
@@ -1242,7 +1250,7 @@ function telaTimer(tipo) {
 /* ================= Ajustes ================= */
 function telaAjustes() {
   const t = tela('Ajustes', `<div class="form" style="margin-top:6px">
-      <label class="campo"><span>Seu nome</span><input id="nome" value="${esc(db.nome)}" placeholder="Como quer ser chamado"></label>
+      <div class="campo"><span>App personalizado para</span><div class="dica" style="margin:0;display:flex;align-items:center;gap:10px">🔒 <b>${esc(db.nome)}</b></div></div>
       <div class="campo"><span>Aparência</span><div class="sub" style="margin:0">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([k, v]) => `<button data-tema="${k}" class="${db.tema === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="campo"><span>Som no fim do descanso</span><div class="sub" style="margin:0">${[[true, 'Ligado'], [false, 'Desligado']].map(([k, v]) => `<button data-som="${k}" class="${db.som === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="campo"><span>Estilo dos ícones</span><div class="sub" style="margin:0">${[['vidro', 'Vidro'], ['brilho', 'Brilho']].map(([k, v]) => `<button data-icones="${k}" class="${db.icones === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
@@ -1252,7 +1260,6 @@ function telaAjustes() {
     <p style="margin:10px 0 14px;font-weight:500">${db.ultimoBackup ? 'Última cópia: ' + fmtData(isoDe(new Date(db.ultimoBackup))) : 'Nenhuma cópia feita ainda.'}</p>
     <div class="form"><button class="btn pri bloco" id="backup">Fazer cópia de segurança</button>
       <label class="btn bloco" for="restaurar">Restaurar uma cópia</label><input type="file" id="restaurar" accept="application/json,.json" hidden></div>`, { voltar: '#/inicio' });
-  $('#nome', t).addEventListener('change', e => { db.nome = e.target.value.trim(); salvar(); toast('Nome salvo'); });
   $$('[data-tema]', t).forEach(b => b.onclick = () => { db.tema = b.dataset.tema; salvar(); aplicarTema(); telaAjustes(); });
   $$('[data-icones]', t).forEach(b => b.onclick = () => { db.icones = b.dataset.icones; salvar(); aplicarTema(); telaAjustes(); });
   $('#meta', t).onchange =e => { db.meta = +e.target.value; salvar(); toast('Meta salva'); };
@@ -1273,19 +1280,61 @@ function telaAjustes() {
       const d = JSON.parse(await arq.text());
       if (d.app !== CHAVE) throw new Error('outro app');
       if (!await confirmar('A cópia vai substituir tudo o que está no celular agora.', { titulo: 'Restaurar cópia', ok: 'Restaurar' })) return;
-      delete d.app; delete d.exportado; LS.set(CHAVE, JSON.stringify(d)); carregar(); aplicarTema(); toast('Cópia restaurada'); location.hash = '#/inicio';
+      delete d.app; delete d.exportado; d.licenca = db.licenca; d.nome = db.nome; LS.set(CHAVE, JSON.stringify(d)); carregar(); aplicarTema(); toast('Cópia restaurada'); location.hash = '#/inicio';
     } catch (x) { toast('Este arquivo não é uma cópia deste app'); }
     e.target.value = '';
   };
 }
 
+/* ================= licença: nome travado por link com código =================
+   Cada cliente recebe ?c=<nome em base64>.<verificador>. Mexeu no link, o verificador não confere.
+   O gerador de links fica fora do repositório (pasta meu-treino-gerador). */
+const SAL = 'mt-2026-jr-forca';
+function cyrb53(str, seed = 7) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+const verificador = nome => cyrb53(SAL + '|' + nome.trim().toLowerCase()).toString(36).toUpperCase().slice(-6);
+function nomeDoCodigo(c) {
+  const [b, k] = String(c || '').split('.');
+  if (!b || !k) return null;
+  let nome; try { nome = decodeURIComponent(escape(atob(b.replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) { return null; }
+  return nome && nome.length <= 40 && verificador(nome) === k.toUpperCase() ? nome : null;
+}
+function conferirLicenca() {
+  const c = new URLSearchParams(location.search).get('c');
+  if (c != null) {
+    const nome = nomeDoCodigo(c);
+    if (!nome) return 'invalido';
+    db.licenca = { c, nome }; db.nome = nome; salvar(); return 'ok';
+  }
+  if (db.licenca && nomeDoCodigo(db.licenca.c) === db.licenca.nome) { db.nome = db.licenca.nome; return 'ok'; }
+  return 'sem';
+}
+function telaBloqueio(motivo) {
+  document.body.classList.add('bloq');
+  const msg = encodeURIComponent('Olá! Quero o meu app de treino personalizado 💪');
+  $('#tela').innerHTML = `<div class="bloqueio">
+    <div class="bl-ic"><img src="img/modo-musc.webp" alt=""></div>
+    <h2>${motivo === 'invalido' ? 'Link inválido' : 'App personalizado'}</h2>
+    <p>${motivo === 'invalido' ? 'Este link foi alterado ou não pertence a este app. Use o link que você recebeu.' : 'O Meu Treino é feito sob medida, com o seu nome e o seu treino. Abra pelo link que você recebeu ou peça o seu.'}</p>
+    <a class="btn pri bloco pulsa" href="https://wa.me/5519971679159?text=${msg}" target="_blank" rel="noopener">Peça o seu no WhatsApp</a>
+    <span class="muted" style="font-size:14px">(19) 97167-9159</span></div>`;
+}
+
 /* ================= início ================= */
 carregar();
-{ const n = new URLSearchParams(location.search).get('nome'); if (n && !db.nome) { db.nome = n.trim().slice(0, 30); } }
+const LICENCA = conferirLicenca();
 salvar(); aplicarTema();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', aplicarTema);
-if (!location.hash) location.replace('#/inicio');
-rotear();
+if (LICENCA !== 'ok') telaBloqueio(LICENCA);
+else {
+  if (!location.hash) location.replace('#/inicio');
+  rotear();
+}
 try { navigator.storage?.persist?.(); } catch (e) {}
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
