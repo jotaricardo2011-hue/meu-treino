@@ -1,8 +1,9 @@
 // Funciona sem internet: responde do cache e atualiza em segundo plano.
 // Suba a versão a cada mudança publicada.
-const CACHE = 'meu_treino-v2';
-const GRUPOS = ['peito', 'costas', 'ombro', 'biceps', 'triceps', 'antebraco', 'trapezio', 'abdominal', 'perna', 'posterior', 'gluteos', 'panturrilha', 'cardio'];
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', ...GRUPOS.map(g => `img/${g}.webp`)];
+const CACHE = 'meu_treino-v3';
+const GRUPOS = ['peito', 'costas', 'ombro', 'biceps', 'triceps', 'antebraco', 'trapezio', 'abdominal', 'perna', 'posterior', 'gluteos', 'panturrilha', 'cardio', 'modo-musc', 'modo-cross'];
+const CROSS = ['snatch', 'clean_and_jerk', 'agachamento_com_barra', 'levantamento_terra', 'thruster', 'kettlebell_swing', 'wall_ball', 'box_jump', 'burpee', 'pull_up', 'toes_to_bar', 'handstand_push_up', 'double_unders', 'air_bike', 'remo'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', ...GRUPOS.map(g => `img/${g}.webp`), ...CROSS.map(g => `img/cross/${g}.webp`)];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

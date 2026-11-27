@@ -250,6 +250,35 @@ main{position:relative;z-index:1}
 .segm a{text-align:center;padding:9px 4px;border-radius:999px;font-size:13.5px;font-weight:600;background:var(--glass);border:1px solid var(--glass-bd);color:var(--muted);transition:transform 160ms var(--ease-out)}
 .segm a:active{transform:scale(.96)}
 .segm a.on{background:linear-gradient(180deg,#ff4c4c,#d0101c);border-color:transparent;color:#fff;box-shadow:0 0 16px rgba(var(--glow),.55)}
+/* seletor de modo: Musculação × Cross Training */
+:root{--bc:'Barlow Condensed',Inter,sans-serif}
+.modos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.modo{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-bd);color:var(--muted);font:700 17px/1.05 var(--bc);text-transform:uppercase;letter-spacing:.02em;text-align:left;transition:transform 160ms var(--ease-out),box-shadow .25s ease,border-color .25s ease,color .2s ease}
+.modo img{width:52px;height:52px;border-radius:50%;flex:none;filter:saturate(.55) brightness(.8);transition:filter .25s ease}
+.modo.on{color:#fff;border-color:rgba(var(--glow),.55);box-shadow:0 0 0 1px rgba(var(--glow),.35) inset,0 0 22px rgba(var(--glow),.35);background:linear-gradient(180deg,rgba(var(--glow),.22),rgba(var(--glow),.06))}
+.modo.on img{filter:none;box-shadow:0 0 16px rgba(var(--glow),.8)}
+.claro .modo.on{color:var(--ink)}
+.modo:active{transform:scale(.96)}
+/* timers de WOD */
+.timers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tbtn{position:relative;overflow:hidden;padding:16px 14px 14px;border-radius:18px;background:linear-gradient(160deg,rgba(var(--glow),.2),rgba(var(--glow),.04) 60%);border:1px solid rgba(var(--glow),.35);box-shadow:0 0 18px rgba(var(--glow),.16);transition:transform 160ms var(--ease-out)}
+.tbtn:active{transform:scale(.96)}
+.tbtn b{display:block;font:800 30px/1 var(--bc);text-transform:uppercase;letter-spacing:.01em;color:var(--ink)}
+.tbtn span{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.3}
+.tbtn::after{content:'';position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:rgba(var(--glow),.35);filter:blur(18px)}
+.hero-mini{margin-top:4px}
+.hero-mini b{display:block;font:800 46px/1 var(--bc);color:var(--pri);text-shadow:0 0 22px rgba(var(--glow),.5)}
+.hero-mini span{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--faint)}
+.pcts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pct{padding:10px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-bd);display:flex;justify-content:space-between;align-items:baseline}
+.pct span{font-size:13px;color:var(--muted);font-weight:600}
+.pct b{font:700 24px/1 var(--bc)}
+.wodic{width:50px;height:50px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 15px var(--bc);letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,#ff4c4c,#c80f1a);box-shadow:0 0 14px rgba(var(--glow),.55)}
+.crono-anel.wod{width:290px;height:290px}
+.crono-anel.wod .crono{font-size:76px}
+.crono.conta{color:#ffc83d;font-size:120px!important;text-shadow:0 0 40px rgba(255,200,61,.5)}
+.wt-fase{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--muted);margin:4px 0}
+.btn.grande{min-height:66px;font:800 28px var(--bc);letter-spacing:.03em}
 /* ícones de vidro (Ajustes → Estilo dos ícones) */
 .vidro .gi-in,.vidro .mini{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(255,59,59,.08));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -12px 24px rgba(var(--glow),.12),0 12px 28px rgba(0,0,0,.45)}
 .vidro .gi-in{padding:7%}
@@ -278,7 +307,7 @@ main{position:relative;z-index:1}
 <div id="timer" hidden><div class="t-in"><div class="t-barra" id="t-barra"></div><span id="t-rot">Descanso</span><b id="t-tempo">0:00</b><button id="t-mais">+15s</button><button id="t-pular">Pular</button></div></div>
 <nav class="abas">
   <a class="aba" data-aba="inicio" href="#/inicio"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Início</a>
-  <a class="aba" data-aba="fichas" href="#/fichas"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v3H8z"/><path d="M16 5h3v16H5V5h3M9 12h6M9 16h4"/></svg>Fichas</a>
+  <a class="aba" id="aba2" data-aba="fichas" href="#/fichas"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v3H8z"/><path d="M16 5h3v16H5V5h3M9 12h6M9 16h4"/></svg><span>Fichas</span></a>
   <a class="aba" data-aba="calendario" href="#/calendario"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</a>
   <a class="aba" data-aba="evolucao" href="#/evolucao"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 16l5-5 4 3 6-7"/><path d="M16 7h4v4"/></svg>Evolução</a>
 </nav>
@@ -392,7 +421,7 @@ function carregar() {
   if (!db || typeof db !== 'object') db = {};
   if (!Array.isArray(db.exs)) semear();
   db.nome ??= ''; db.tema ??= 'dark'; db.som ??= true; db.fichas ??= []; db.logs ??= []; db.corpo ??= [];
-  db.crono ??= null; db.fichaAtual ??= null; db.meta ??= 4; db.icones ??= 'brilho'; db.ultimoBackup ??= null;
+  db.crono ??= null; db.fichaAtual ??= null; db.meta ??= 4; db.icones ??= 'brilho'; db.modo ??= 'musc'; db.ultimoBackup ??= null;
 }
 function salvar() { db.v = 1; if (!LS.set(CHAVE, JSON.stringify(db))) toast('Não deu para salvar: a memória do aparelho está cheia'); }
 function aplicarTema() {
@@ -405,7 +434,7 @@ function aplicarTema() {
 
 /* ================= consultas ================= */
 const exDe = id => db.exs.find(e => e.id === id);
-const feitas = l => l.tipo === 'cardio' ? 1 : l.series.filter(s => s.ok).length;
+const feitas = l => l.tipo === 'musc' ? l.series.filter(s => s.ok).length : 1;
 const logDe = (exId, data) => db.logs.find(l => l.tipo === 'musc' && l.ex === exId && l.data === data);
 const anteriores = (exId, data = hojeISO()) => db.logs.filter(l => l.tipo === 'musc' && l.ex === exId && l.data < data && feitas(l)).sort((a, b) => a.data < b.data ? 1 : -1);
 function recorde(exId, excetoData) {
@@ -480,9 +509,9 @@ setInterval(() => {
 }, 250);
 
 /* ================= recorde ================= */
-function festa(ex, kg, antes) {
+function festa(nome, valor, antes) {
   beep('pr'); vibrar([80, 60, 80, 60, 220]);
-  const f = janela(`<div class="festa"><div class="trofeu">🏆</div><h3>Novo recorde!</h3><p>${esc(ex.nome)}: <b style="color:var(--ink)">${fmtN(kg)} kg</b><br>antes era ${fmtN(antes)} kg</p><button class="btn pri bloco" data-r>Bora! 💪</button></div>`);
+  const f = janela(`<div class="festa"><div class="trofeu">🏆</div><h3>Novo recorde!</h3><p>${esc(nome)}: <b style="color:var(--ink)">${esc(valor)}</b><br>antes era ${esc(antes)}</p><button class="btn pri bloco" data-r>Bora! 💪</button></div>`);
   f.addEventListener('click', e => { if (e.target.closest('[data-r]') || e.target === f) f.remove(); });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cores = ['#ff3b3b', '#ffd23f', '#ffffff', '#ff8a3d'];
@@ -549,21 +578,37 @@ const ROTAS = [
   [/^#\/calendario(\?.*)?$/, () => telaCalendario()],
   [/^#\/evolucao(\?.*)?$/, () => telaEvolucao()],
   [/^#\/ajustes$/, () => telaAjustes()],
+  [/^#\/mov\/(\w+)$/, m => telaMov(m[1])],
+  [/^#\/wod$/, () => telaWods()],
+  [/^#\/wod\/novo(\?.*)?$/, () => telaEditarWod(null)],
+  [/^#\/wod\/([\w-]+)$/, m => telaEditarWod(m[1])],
+  [/^#\/timer\/(\w+)$/, m => telaTimer(m[1])],
 ];
-const ABA_DE = h => { const p = h.slice(2).split(/[/?]/)[0]; return { grupo: 'inicio', ex: 'inicio', cardio: 'inicio', ajustes: 'inicio', ficha: 'fichas' }[p] || p; };
+const ABA_DE = h => { const p = h.slice(2).split(/[/?]/)[0]; return { grupo: 'inicio', ex: 'inicio', cardio: 'inicio', ajustes: 'inicio', ficha: 'fichas', mov: 'inicio', timer: 'inicio' }[p] || p; };
 function rotear() {
   passos++;
   const h = location.hash || '#/inicio';
   for (const [re, fn] of ROTAS) {
     const m = h.match(re);
-    if (m) { animar = true; fn(m); animar = false; $$('.aba').forEach(a => a.classList.toggle('on', a.dataset.aba === ABA_DE(h))); scrollTo(0, 0); return; }
+    if (m) {
+      const a2 = $('#aba2'), cross = db.modo === 'cross';
+      a2.dataset.aba = cross ? 'wod' : 'fichas'; a2.href = cross ? '#/wod' : '#/fichas'; $('span', a2).textContent = cross ? 'WOD' : 'Fichas';
+      animar = true; fn(m); animar = false; $$('.aba').forEach(a => a.classList.toggle('on', a.dataset.aba === ABA_DE(h))); scrollTo(0, 0); return; }
   }
   location.replace('#/inicio');
 }
 addEventListener('hashchange', rotear);
 
 /* ================= Início ================= */
+function seletorModo() {
+  return `<div class="modos">${[['musc', 'Musculação'], ['cross', 'Cross Training']].map(([k, n]) => `<button class="modo ${db.modo === k ? 'on' : ''}" data-modo="${k}" aria-pressed="${db.modo === k}"><img src="img/modo-${k}.webp" alt=""><span>${n}</span></button>`).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-modo]'); if (!b || b.dataset.modo === db.modo) return;
+  db.modo = b.dataset.modo; salvar(); audio(); vibrar(30); rotear();
+});
 function telaInicio() {
+  if (db.modo === 'cross') { telaInicioCross(); return; }
   const h = new Date().getHours(), saud = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
   const dias = diasTreino(), sem = inicioSemana(), mes = hojeISO().slice(0, 7);
   const naSemana = [...dias.keys()].filter(d => d >= sem).length, noMes = [...dias.keys()].filter(d => d.startsWith(mes)).length, seq = sequencia();
@@ -573,6 +618,7 @@ function telaInicio() {
   const c = db.crono;
   const crono = c && (c.ini || c.acc) ? `<a class="pilula" href="#/cardio/${c.ap}">${AP_IC[c.ap]}<span style="flex:1">${APAR[c.ap].nome} ${c.ini ? 'em andamento' : 'pausado'}</span><span class="num" id="crono-mini">${fmtSeg(cronoSeg())}</span></a>` : '';
   tela('', `<div class="ola"><p class="cap">${fmtData(hojeISO())}</p><h2 style="margin-top:4px">${saud}${db.nome ? ', ' + esc(db.nome) : ''}</h2></div>
+    ${seletorModo()}
     <div class="hero">${anel(naSemana / db.meta, 92, 9)}<div><div class="big">${naSemana}<small>/${db.meta}</small></div><div class="k">Meta da semana</div>
       <div class="fogo">${seq ? `🔥 ${seq} ${seq === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Comece sua sequência hoje'} <span class="muted" style="font-weight:500">· ${noMes} no mês</span></div></div></div>
     ${crono}${prox}
@@ -627,7 +673,7 @@ function telaExercicio(id) {
       if (!s.ok) return;
       vibrar(40);
       const antes = recorde(id, hoje).kg;
-      if (antes > 0 && s.kg > antes && s.kg > (log.pr || 0)) { log.pr = s.kg; salvar(); festa(ex, s.kg, antes); }
+      if (antes > 0 && s.kg > antes && s.kg > (log.pr || 0)) { log.pr = s.kg; salvar(); festa(ex.nome, fmtN(s.kg) + ' kg', fmtN(antes) + ' kg'); }
       if (log.series.every(x => x.ok)) { timer = null; tickTimer(); toast('Exercício concluído! 🎉'); desenhar(); }
       else iniciarTimer(ex.desc);
     });
@@ -799,7 +845,7 @@ function telaCalendario() {
     <div class="leg"><span><i style="background:var(--pri)"></i>Musculação</span><span><i style="background:var(--pri-soft);box-shadow:inset 0 0 0 1px var(--pri)"></i>Só cárdio</span></div>
     <p style="margin-top:14px;font-weight:600">${noMes} ${noMes === 1 ? 'dia' : 'dias'} de treino em ${MESES[mo - 1]}</p>
     <div class="rot cap" style="text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)">${fmtData(sel)}</div>
-    ${doDia.map(l => l.tipo === 'cardio'
+    ${doDia.map(l => l.tipo === 'mov' || l.tipo === 'wod' ? linhaCross(l, true) : l.tipo === 'cardio'
       ? `<div class="linha"><span class="apic" style="width:46px;height:46px">${AP_IC[l.ap]}</span><div class="info"><div class="t">${APAR[l.ap].nome}</div><div class="s">${esc(resumoCardio(l))}</div></div><button class="ic" data-del="${l.id}" aria-label="Apagar registro" style="color:var(--faint)">${IC.lixo}</button></div>`
       : `<div class="linha"><img src="img/${exDe(l.ex)?.g || 'peito'}.webp" alt=""><div class="info"><div class="t">${esc(exDe(l.ex)?.nome || 'Exercício')}</div><div class="s">${esc(resumoLog(l))}</div></div><button class="ic" data-del="${l.id}" aria-label="Apagar registro" style="color:var(--faint)">${IC.lixo}</button></div>`).join('')
       || `<p class="muted">${sel > hoje ? 'Dia ainda não chegou.' : 'Nenhum treino neste dia.'}</p>`}`);
@@ -816,9 +862,9 @@ function telaCalendario() {
 
 /* ================= Evolução ================= */
 function telaEvolucao() {
-  const p = params(), aba = ['ex', 'corpo', 'cardio'].includes(p.aba) ? p.aba : 'ex';
+  const p = params(), aba = ['ex', 'cross', 'corpo', 'cardio'].includes(p.aba) ? p.aba : (db.modo === 'cross' ? 'cross' : 'ex');
   const ir = q => location.replace('#/evolucao?' + new URLSearchParams({ aba, ...q }));
-  const sub = `<div class="sub">${[['ex', 'Exercícios'], ['corpo', 'Peso e medidas'], ['cardio', 'Cárdio']].map(([k, n]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  const sub = `<div class="sub">${[['ex', 'Musculação'], ['cross', 'Cross'], ['corpo', 'Peso e medidas'], ['cardio', 'Cárdio']].map(([k, n]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   let html = '';
   if (aba === 'ex') {
     const comLog = [...new Set(db.logs.filter(l => l.tipo === 'musc' && feitas(l)).map(l => l.ex))].map(exDe).filter(Boolean);
@@ -834,6 +880,8 @@ function telaEvolucao() {
         <div class="resumo3"><div class="stat"><b>${fmtN(rec.kg)}</b><span>recorde (kg)</span></div><div class="stat"><b>${logs.length}</b><span>treinos</span></div><div class="stat"><b>${dif == null ? '—' : (dif > 0 ? '+' : '') + dif + '%'}</b><span>desde o 1º</span></div></div>
         <a class="lnk" href="#/ex/${ex.id}" style="margin-top:10px">Abrir exercício ${IC.dir}</a>`;
     }
+  } else if (aba === 'cross') {
+    html = evolucaoCross(p);
   } else if (aba === 'corpo') {
     const met = MEDIDAS.find(m => m[0] === p.met) || MEDIDAS[0];
     const lista = [...db.corpo].sort((a, b) => a.data < b.data ? -1 : 1);
@@ -861,6 +909,7 @@ function telaEvolucao() {
     else if (c) { const reg = db.corpo.find(x => x.id === c.dataset.c); menu([{ txt: 'Editar', ic: IC.editar, fn: () => medir(reg) }, { txt: 'Apagar', ic: IC.lixo, perigo: true, fn: () => { db.corpo = db.corpo.filter(x => x !== reg); salvar(); telaEvolucao(); } }], fmtCurta(reg.data)); }
   });
   $('#sel-ex', t)?.addEventListener('change', e => ir({ ex: e.target.value, met: p.met || 'kg' }));
+  $('#sel-mov', t)?.addEventListener('change', e => ir({ mov: e.target.value }));
   $('#medir', t)?.addEventListener('click', () => medir(null));
 }
 function medir(orig) {
@@ -880,6 +929,313 @@ function medir(orig) {
       salvar(); toast('Medidas salvas');
     }
     f.remove(); if (b?.dataset.r === '1') telaEvolucao();
+  });
+}
+
+/* =====================================================================
+   CROSS TRAINING: movimentos, recordes, % do 1RM, WOD do dia e timers
+   ===================================================================== */
+// [id, nome, tipo] — tipo: carga (kg × reps), reps (repetições máximas), cardio (calorias/distância/tempo)
+const MOVS = [
+  ['snatch', 'Arranco (Snatch)', 'carga'], ['clean_and_jerk', 'Arremesso (Clean and Jerk)', 'carga'], ['agachamento_com_barra', 'Agachamento com barra', 'carga'],
+  ['levantamento_terra', 'Levantamento terra', 'carga'], ['thruster', 'Thruster', 'carga'], ['kettlebell_swing', 'Kettlebell swing', 'carga'],
+  ['wall_ball', 'Wall ball', 'reps'], ['box_jump', 'Box jump', 'reps'], ['burpee', 'Burpee', 'reps'], ['pull_up', 'Pull-up', 'reps'],
+  ['toes_to_bar', 'Toes to bar', 'reps'], ['handstand_push_up', 'Handstand push-up', 'reps'], ['double_unders', 'Double unders', 'reps'],
+  ['air_bike', 'Air bike', 'cardio'], ['remo', 'Remo (Rowing)', 'cardio'],
+];
+const MOV = Object.fromEntries(MOVS.map(([id, nome, tipo]) => [id, { id, nome, tipo }]));
+const TIMERS = {
+  amrap: { nome: 'AMRAP', sub: 'Máximo de rounds no tempo' },
+  emom: { nome: 'EMOM', sub: 'A cada minuto, no minuto' },
+  fortime: { nome: 'For Time', sub: 'Termine o mais rápido' },
+  tabata: { nome: 'Tabata', sub: '20 s forte · 10 s descanso' },
+};
+const BENCH = ['Fran', 'Grace', 'Isabel', 'Cindy', 'Helen', 'Diane', 'Elizabeth', 'Karen', 'Annie', 'Jackie', 'Murph'];
+const um1RM = (kg, r) => r <= 1 ? kg : kg * (1 + r / 30); // fórmula de Epley
+const marcasDe = id => db.logs.filter(l => l.tipo === 'mov' && l.mov === id).sort((a, b) => a.data < b.data ? 1 : -1);
+function valorMarca(l) { const t = MOV[l.mov]?.tipo; return t === 'carga' ? um1RM(l.kg || 0, l.reps || 1) : t === 'reps' ? (l.reps || 0) : (l.cal || l.dist || 0); }
+function resumoMov(l) {
+  const t = MOV[l.mov]?.tipo;
+  if (t === 'carga') return `${fmtN(l.kg || 0)} kg × ${l.reps || 1}${(l.reps || 1) > 1 ? ' · 1RM est. ' + fmtN(um1RM(l.kg, l.reps)) + ' kg' : ''}`;
+  if (t === 'reps') return `${l.reps || 0} reps${l.seg ? ' em ' + fmtSeg(l.seg) : ''}`;
+  return [l.cal ? l.cal + ' cal' : '', l.dist ? l.dist + ' m' : '', l.seg ? fmtSeg(l.seg) : ''].filter(Boolean).join(' · ');
+}
+function resultadoWod(w) {
+  if (w.tw === 'fortime') return w.seg ? fmtSeg(w.seg) : (w.livre || '—');
+  if (w.tw === 'amrap') return `${w.rounds || 0} rounds${w.reps ? ' + ' + w.reps + ' reps' : ''}`;
+  return w.livre || (w.reps ? w.reps + ' reps' : '—');
+}
+const pontoWod = w => w.tw === 'fortime' ? (w.seg ? -w.seg : null) : w.tw === 'amrap' ? (w.rounds || 0) * 1000 + (w.reps || 0) : null;
+function linhaCross(l, apagar = false, titulo = '') {
+  const del = apagar ? `<button class="ic" data-del="${l.id}" aria-label="Apagar registro" style="color:var(--faint)">${IC.lixo}</button>` : '';
+  if (l.tipo === 'mov') return `<div class="linha"><span class="mini"><img src="img/cross/${l.mov}.webp" alt=""></span><div class="info"><div class="t ${titulo ? 'cap' : ''}">${titulo || esc(MOV[l.mov]?.nome || 'Movimento')}</div><div class="s">${esc(resumoMov(l))}</div></div>${del}</div>`;
+  return `<div class="linha"><span class="wodic">WOD</span><div class="info"><div class="t">${esc(l.nome || 'WOD')} <span class="chip" style="font-size:11.5px;padding:2px 8px;margin-left:4px">${l.rx ? 'Rx' : 'Escalado'}</span></div><div class="s">${esc(TIMERS[l.tw]?.nome || 'Treino')} · ${esc(resultadoWod(l))}</div></div>${del}</div>`;
+}
+
+/* ---------- início do modo Cross ---------- */
+function telaInicioCross() {
+  const h = new Date().getHours(), saud = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const dias = diasTreino(), sem = inicioSemana(), seq = sequencia();
+  const naSemana = [...dias.keys()].filter(d => d >= sem).length;
+  const wodHoje = db.logs.find(l => l.tipo === 'wod' && l.data === hojeISO());
+  const rodando = wodT && wodT.fase !== 'fim';
+  tela('', `<div class="ola"><p class="cap">${fmtData(hojeISO())}</p><h2 style="margin-top:4px">${saud}${db.nome ? ', ' + esc(db.nome) : ''}</h2></div>
+    ${seletorModo()}
+    <div class="hero">${anel(naSemana / db.meta, 92, 9)}<div><div class="big">${naSemana}<small>/${db.meta}</small></div><div class="k">Treinos na semana</div>
+      <div class="fogo">${seq ? `🔥 ${seq} ${seq === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Comece sua sequência hoje'}</div></div></div>
+    ${rodando ? `<a class="pilula" href="#/timer/${wodT.tipo}">${IC.relogio}<span style="flex:1">${TIMERS[wodT.tipo].nome} em andamento</span><span class="num" id="wt-mini"></span></a>` : ''}
+    ${wodHoje ? `<a class="card" href="#/wod/${wodHoje.id}"><div class="info"><small>WOD de hoje</small><b>${esc(wodHoje.nome || 'WOD')}</b><span>${esc(TIMERS[wodHoje.tw]?.nome || '')} · ${esc(resultadoWod(wodHoje))}</span></div>${IC.dir}</a>`
+      : `<a class="card" href="#/wod/novo"><div class="info"><small>WOD de hoje</small><b>Registrar o treino</b><span>Escreva o WOD e anote seu resultado</span></div>${IC.dir}</a>`}
+    <div class="rot">Timers</div>
+    <div class="timers">${Object.entries(TIMERS).map(([k, t]) => `<a class="tbtn" href="#/timer/${k}"><b>${t.nome}</b><span>${t.sub}</span></a>`).join('')}</div>
+    <div class="rot">Movimentos · recordes</div>
+    <div class="grade">${MOVS.map(([id, n]) => `<a class="gi" href="#/mov/${id}" aria-label="${esc(n)}"><span class="gi-in"><img src="img/cross/${id}.webp" alt="${esc(n)}"></span></a>`).join('')}</div>`,
+    { acao: `<a class="ic" href="#/ajustes" aria-label="Ajustes">${IC.ajustes}</a>` });
+}
+
+/* ---------- movimento: recordes e % do 1RM ---------- */
+function telaMov(id) {
+  const m = MOV[id]; if (!m) { location.replace('#/inicio'); return; }
+  const vals = { kg: '', reps: m.tipo === 'carga' ? 1 : '', seg: '', cal: '', dist: '' };
+  function desenhar() {
+    const marcas = marcasDe(id);
+    const melhor = marcas.reduce((a, l) => !a || valorMarca(l) > valorMarca(a) ? l : a, null);
+    const rm = m.tipo === 'carga' && melhor ? valorMarca(melhor) : 0;
+    const destaque = !melhor ? '—' : m.tipo === 'carga' ? fmtN(rm) : m.tipo === 'reps' ? melhor.reps : (melhor.cal || melhor.dist);
+    const rotulo = m.tipo === 'carga' ? '1RM (kg)' : m.tipo === 'reps' ? 'recorde (reps)' : (melhor?.cal ? 'recorde (cal)' : 'recorde (m)');
+    const campos = m.tipo === 'carga' ? [['kg', 'Carga (kg)'], ['reps', 'Repetições']] : m.tipo === 'reps' ? [['reps', 'Repetições'], ['seg', 'Tempo (s)']] : [['cal', 'Calorias'], ['dist', 'Distância (m)'], ['seg', 'Tempo (s)']];
+    const t = tela(m.nome, `<div class="banner"><img src="img/cross/${id}.webp" alt=""><div><div class="muted">${m.tipo === 'carga' ? 'Levantamento' : m.tipo === 'reps' ? 'Ginástico' : 'Monoestrutural'}</div>
+        <div class="hero-mini"><b>${destaque}</b><span>${rotulo}</span></div></div></div>
+      ${m.tipo === 'carga' && rm ? `<div class="rot">Porcentagens do seu 1RM</div><div class="pcts">${[50, 60, 65, 70, 75, 80, 85, 90, 95].map(p => `<div class="pct"><span>${p}%</span><b>${fmtN(Math.round(rm * p / 100 * 2) / 2)}</b></div>`).join('')}</div>` : ''}
+      <div class="rot">Nova marca</div>
+      <div class="form"><div class="${campos.length === 3 ? 'tres' : 'dois'}">${campos.map(([k, n]) => `<label class="campo"><span>${n}</span><input data-v="${k}" inputmode="decimal" value="${vals[k] === '' ? '' : vals[k]}" placeholder="0"></label>`).join('')}</div>
+        <button class="btn pri bloco" id="salvar-m">${IC.check}Salvar marca</button></div>
+      ${m.tipo === 'carga' ? '<p class="muted" style="font-size:13.5px;margin-top:8px">Com mais de 1 repetição, o app estima o 1RM pela fórmula de Epley.</p>' : ''}
+      <div class="rot">Histórico</div>
+      ${marcas.map(l => linhaCross(l, true, fmtData(l.data))).join('') || '<p class="muted">Nenhuma marca ainda.</p>'}
+      ${marcas.length > 1 ? `<a class="lnk" href="#/evolucao?aba=cross&mov=${id}" style="margin-top:8px">${IC.grafico}Ver gráfico de evolução</a>` : ''}`,
+      { voltar: '#/inicio' });
+    $$('[data-v]', t).forEach(i => i.oninput = () => { vals[i.dataset.v] = num(i.value); });
+    $('#salvar-m', t).onclick = () => {
+      const l = { id: uid(), data: hojeISO(), tipo: 'mov', mov: id };
+      ['kg', 'reps', 'seg', 'cal', 'dist'].forEach(k => { if (num(vals[k])) l[k] = num(vals[k]); });
+      if (m.tipo === 'carga' && !l.kg) { toast('Coloque a carga'); return; }
+      if (m.tipo === 'reps' && !l.reps) { toast('Coloque as repetições'); return; }
+      if (m.tipo === 'cardio' && !l.cal && !l.dist) { toast('Coloque calorias ou distância'); return; }
+      if (m.tipo === 'carga') l.reps = Math.max(1, Math.round(l.reps || 1));
+      const antes = melhor ? valorMarca(melhor) : 0;
+      db.logs.push(l); salvar(); vibrar(40);
+      for (const k in vals) vals[k] = k === 'reps' && m.tipo === 'carga' ? 1 : '';
+      const agora = valorMarca(l), un = m.tipo === 'carga' ? ' kg' : m.tipo === 'reps' ? ' reps' : (l.cal ? ' cal' : ' m');
+      desenhar();
+      if (antes > 0 && agora > antes) festa(m.nome, (m.tipo === 'carga' ? '1RM ' : '') + fmtN(agora) + un, fmtN(antes) + un); else toast('Marca salva 💪');
+    };
+    t.addEventListener('click', async e => {
+      const del = e.target.closest('[data-del]'); if (!del) return;
+      if (!await confirmar('Apagar esta marca?', { titulo: 'Apagar marca', ok: 'Apagar', perigo: true })) return;
+      db.logs = db.logs.filter(l => l.id !== del.dataset.del); salvar(); desenhar();
+    });
+  }
+  desenhar();
+}
+
+/* ---------- WOD do dia ---------- */
+function telaWods() {
+  const wods = db.logs.filter(l => l.tipo === 'wod').sort((a, b) => a.data < b.data ? 1 : -1);
+  const nomes = [...new Set(wods.map(w => w.nome).filter(n => n && wods.filter(x => x.nome === n).length > 1))];
+  tela('WOD', `<a class="btn pri bloco pulsa" href="#/wod/novo" style="margin-top:6px">${IC.mais}Registrar WOD de hoje</a>
+    ${nomes.length ? `<div class="rot">Seus benchmarks</div>${nomes.map(n => {
+      const l = wods.filter(w => w.nome === n), pr = l.filter(w => pontoWod(w) != null).sort((a, b) => pontoWod(b) - pontoWod(a))[0];
+      return `<div class="linha"><span class="feito" style="font-size:16px">🏆</span><div class="info"><div class="t">${esc(n)}</div><div class="s">Melhor: ${pr ? esc(resultadoWod(pr)) + ' (' + fmtCurta(pr.data) + ')' : '—'} · ${l.length} vezes</div></div></div>`;
+    }).join('')}` : ''}
+    <div class="rot">Histórico</div>
+    ${wods.map(w => `<a class="linha" href="#/wod/${w.id}"><span class="wodic">WOD</span><div class="info"><div class="t">${esc(w.nome || 'WOD')} <span class="muted" style="font-weight:500;font-size:14px">· ${fmtCurta(w.data)}</span></div><div class="s">${esc(TIMERS[w.tw]?.nome || 'Treino')} · ${esc(resultadoWod(w))} · ${w.rx ? 'Rx' : 'Escalado'}</div></div>${SETA}</a>`).join('') || '<div class="vazio"><b>Nenhum WOD ainda</b>Registre o treino do box e acompanhe seus tempos.</div>'}`,
+    { acao: `<a class="ic azul" href="#/wod/novo" aria-label="Novo WOD">${IC.mais}</a>` });
+}
+function telaEditarWod(id) {
+  const orig = id && db.logs.find(l => l.id === id && l.tipo === 'wod');
+  if (id && !orig) { location.replace('#/wod'); return; }
+  const p = params();
+  const r = orig ? structuredClone(orig) : { id: uid(), data: hojeISO(), tipo: 'wod', nome: '', tw: TIMERS[p.tw] ? p.tw : 'fortime', desc: '', seg: num(p.seg) || 0, rounds: num(p.rounds) || 0, reps: 0, livre: '', rx: true, obs: '' };
+  function desenhar() {
+    const t = tela(orig ? 'Editar WOD' : 'WOD de hoje', `<form class="form" id="f" onsubmit="return false">
+        <div class="dois"><label class="campo"><span>Nome</span><input name="nome" list="bench" value="${esc(r.nome)}" placeholder="Ex.: Fran"><datalist id="bench">${BENCH.map(b => `<option value="${b}">`).join('')}</datalist></label>
+          <label class="campo"><span>Data</span><input type="date" name="data" value="${r.data}" max="${hojeISO()}"></label></div>
+        <div class="campo"><span>Tipo</span><div class="chips">${[...Object.entries(TIMERS), ['outro', { nome: 'Outro' }]].map(([k, tt]) => `<button type="button" class="chip ${r.tw === k ? 'on' : ''}" data-tw="${k}">${tt.nome}</button>`).join('')}</div></div>
+        <label class="campo"><span>Treino</span><textarea name="desc" placeholder="21-15-9&#10;Thruster 43 kg&#10;Pull-up">${esc(r.desc)}</textarea></label>
+        <div class="rot" style="margin:6px 0 0">Resultado</div>
+        ${r.tw === 'fortime' ? `<div class="dois"><label class="campo"><span>Minutos</span><input data-n="min" inputmode="numeric" value="${r.seg ? Math.floor(r.seg / 60) : ''}" placeholder="0"></label><label class="campo"><span>Segundos</span><input data-n="s" inputmode="numeric" value="${r.seg ? r.seg % 60 : ''}" placeholder="0"></label></div>`
+          : r.tw === 'amrap' ? `<div class="dois"><label class="campo"><span>Rounds</span><input name="rounds" inputmode="numeric" value="${r.rounds || ''}" placeholder="0"></label><label class="campo"><span>Reps extras</span><input name="reps" inputmode="numeric" value="${r.reps || ''}" placeholder="0"></label></div>`
+          : `<label class="campo"><span>Resultado</span><input name="livre" value="${esc(r.livre)}" placeholder="Ex.: 150 reps"></label>`}
+        <div class="campo"><span>Execução</span><div class="sub" style="margin:0"><button type="button" data-rx="1" class="${r.rx ? 'on' : ''}">Rx (como prescrito)</button><button type="button" data-rx="0" class="${r.rx ? '' : 'on'}">Escalado</button></div></div>
+        <label class="campo"><span>Observações</span><textarea name="obs" placeholder="Como se sentiu, cargas usadas…">${esc(r.obs)}</textarea></label>
+        ${TIMERS[r.tw] ? `<a class="lnk" href="#/timer/${r.tw}">${IC.relogio}Abrir o timer de ${TIMERS[r.tw].nome}</a>` : ''}
+        ${orig ? `<button type="button" class="lnk perigo" id="excluir">${IC.lixo}Excluir WOD</button>` : ''}</form>
+      <div class="salvar"><div class="in"><button class="btn" id="cancelar">Cancelar</button><button class="btn pri" id="ok">Salvar</button></div></div>`, { voltar: '#/wod' });
+    $('#f', t).addEventListener('input', e => {
+      const n = e.target.name, k = e.target.dataset.n;
+      if (n) r[n] = ['rounds', 'reps'].includes(n) ? num(e.target.value) : e.target.value;
+      if (k) { const mi = num($('[data-n=min]', t).value), s = num($('[data-n=s]', t).value); r.seg = Math.round(mi * 60 + s); }
+    });
+    $$('[data-tw]', t).forEach(b => b.onclick = () => { r.tw = b.dataset.tw; desenhar(); });
+    $$('[data-rx]', t).forEach(b => b.onclick = () => { r.rx = b.dataset.rx === '1'; $$('[data-rx]', t).forEach(x => x.classList.toggle('on', x === b)); });
+    $('#cancelar').onclick = () => history.back();
+    $('#ok').onclick = () => {
+      r.nome = r.nome.trim();
+      if (!r.nome && !r.desc.trim()) { toast('Dê um nome ou escreva o treino'); return; }
+      const antes = db.logs.filter(l => l.tipo === 'wod' && l.id !== r.id && r.nome && l.nome?.toLowerCase() === r.nome.toLowerCase() && l.tw === r.tw && pontoWod(l) != null)
+        .sort((a, b) => pontoWod(b) - pontoWod(a))[0];
+      if (orig) db.logs[db.logs.findIndex(l => l.id === r.id)] = r; else db.logs.push(r);
+      salvar(); location.replace('#/wod');
+      if (antes && pontoWod(r) != null && pontoWod(r) > pontoWod(antes)) festa(r.nome, resultadoWod(r), resultadoWod(antes)); else toast('WOD salvo 💪');
+    };
+    $('#excluir', t)?.addEventListener('click', async () => {
+      if (!await confirmar(`Excluir o WOD "${r.nome || 'sem nome'}"?`, { titulo: 'Excluir WOD', ok: 'Excluir', perigo: true })) return;
+      db.logs = db.logs.filter(l => l.id !== r.id); salvar(); location.replace('#/wod');
+    });
+  }
+  desenhar();
+}
+
+/* ---------- evolução dos movimentos ---------- */
+function evolucaoCross(p) {
+  const com = MOVS.filter(([id]) => marcasDe(id).length);
+  if (!com.length) return '<div class="vazio"><b>Nada para mostrar ainda</b>Salve suas marcas nos movimentos do modo Cross Training.</div>';
+  const id = com.find(([i]) => i === p.mov)?.[0] || com[0][0], m = MOV[id];
+  const porDia = new Map(); marcasDe(id).forEach(l => porDia.set(l.data, Math.max(porDia.get(l.data) || 0, valorMarca(l))));
+  const pts = [...porDia].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([x, y]) => ({ x, y: Math.round(y * 10) / 10 }));
+  const un = m.tipo === 'carga' ? 'kg' : m.tipo === 'reps' ? 'reps' : '';
+  const dif = pts.length > 1 && pts[0].y ? Math.round((pts.at(-1).y - pts[0].y) / pts[0].y * 100) : null;
+  return `<label class="campo" style="margin-top:14px"><select id="sel-mov">${com.map(([i, n]) => `<option value="${i}" ${i === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+    <p class="muted" style="margin-top:10px;font-size:14px">${m.tipo === 'carga' ? '1RM (real ou estimado) por dia' : m.tipo === 'reps' ? 'Repetições máximas por dia' : 'Melhor marca por dia'}</p>
+    ${grafico(pts, un)}
+    <div class="resumo3"><div class="stat"><b>${fmtN(Math.max(...pts.map(x => x.y)))}</b><span>recorde ${un}</span></div><div class="stat"><b>${marcasDe(id).length}</b><span>marcas</span></div><div class="stat"><b>${dif == null ? '—' : (dif > 0 ? '+' : '') + dif + '%'}</b><span>desde o 1º</span></div></div>
+    <a class="lnk" href="#/mov/${id}" style="margin-top:10px">Abrir movimento ${IC.dir}</a>`;
+}
+
+/* ---------- timers de WOD: AMRAP, EMOM, For Time e Tabata ---------- */
+let wodT = null; // { tipo, cfg, ini, acc, fase: 'rodando'|'pausado'|'fim', ult, rounds, fimSeg }
+const CFG0 = { amrap: { min: 12 }, emom: { min: 10, int: 1 }, fortime: { cap: 15 }, tabata: { rounds: 8, trab: 20, desc: 10 } };
+function falar(txt) {
+  if (!db.som || !('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR'; u.rate = 1.08; speechSynthesis.speak(u); } catch (e) {}
+}
+function tom(f = 880, dur = .14, vol = .35) {
+  if (!db.som) return; audio(); if (!actx) return;
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+  o.type = 'square'; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * .5, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .02);
+}
+const wodSeg = () => wodT ? (wodT.acc + (wodT.ini ? Date.now() - wodT.ini : 0)) / 1000 : 0;
+function wodTotal(w = wodT) {
+  const c = w.cfg;
+  return w.tipo === 'amrap' || w.tipo === 'emom' ? c.min * 60 : w.tipo === 'fortime' ? (c.cap ? c.cap * 60 : Infinity) : c.rounds * (c.trab + c.desc) - c.desc;
+}
+// o que mostrar: { tempo, fase (texto), frac (anel), cor }
+function wodEstado(e) {
+  const w = wodT, c = w.cfg, total = wodTotal();
+  if (w.fase === 'fim') return { tempo: w.tipo === 'fortime' ? fmtSeg(w.fimSeg) : 'FIM', fase: w.tipo === 'fortime' ? 'Seu tempo' : 'Tempo esgotado', frac: 1, cor: '#ff3b3b' };
+  if (e < 0) return { tempo: String(Math.ceil(-e)), fase: 'Prepare-se', frac: 1 + e / 3, cor: '#ffc83d', conta: true };
+  if (w.tipo === 'amrap') return { tempo: fmtSeg(total - e), fase: `${w.rounds} ${w.rounds === 1 ? 'round' : 'rounds'}`, frac: 1 - e / total, cor: '#ff3b3b' };
+  if (w.tipo === 'fortime') return { tempo: fmtSeg(e), fase: c.cap ? `Limite ${c.cap} min` : 'Sem limite', frac: c.cap ? e / total : (e % 60) / 60, cor: '#ff3b3b' };
+  if (w.tipo === 'emom') { const I = c.int * 60, k = Math.floor(e / I); return { tempo: fmtSeg(I - (e % I)), fase: `Minuto ${k * c.int + 1} de ${c.min}`, frac: 1 - (e % I) / I, cor: '#ff3b3b' }; }
+  const cyc = c.trab + c.desc, pos = e % cyc, trab = pos < c.trab, rd = Math.floor(e / cyc) + 1;
+  return { tempo: String(Math.ceil(trab ? c.trab - pos : cyc - pos)), fase: `${trab ? 'Trabalho' : 'Descanso'} · round ${rd}/${c.rounds}`, frac: trab ? 1 - pos / c.trab : 1 - (pos - c.trab) / c.desc, cor: trab ? '#ff3b3b' : '#5fd39a' };
+}
+// sons e voz a cada segundo cheio
+function wodEvento(s) {
+  const w = wodT, c = w.cfg, total = wodTotal();
+  if (s < 0) { tom(660, .16); falar(['três', 'dois', 'um'][s + 3]); return; }
+  if (s >= total) { wodFim(); return; }
+  if (s === 0) { tom(1175, .5); falar('vai!'); vibrar(200); return; }
+  const fim3 = x => x > 0 && x <= 3;
+  if (w.tipo === 'amrap') {
+    if (fim3(total - s)) tom(880, .12);
+    if (total >= 300 && s === Math.floor(total / 2)) falar('metade do tempo');
+    if (total >= 120 && total - s === 60) falar('falta um minuto');
+  } else if (w.tipo === 'fortime') {
+    if (c.cap && fim3(total - s)) tom(880, .12);
+    if (s % 300 === 0) falar(`${s / 60} minutos`);
+  } else if (w.tipo === 'emom') {
+    const I = c.int * 60;
+    if (s % I === 0) { tom(1175, .4); falar(`minuto ${s / 60 + 1}`); vibrar(120); }
+    else if (fim3(I - (s % I))) tom(880, .12);
+  } else {
+    const cyc = c.trab + c.desc, pos = s % cyc;
+    if (pos === 0) { tom(1175, .4); falar('trabalho'); vibrar(120); }
+    else if (pos === c.trab) { tom(520, .4); falar('descanso'); }
+    else if (fim3(c.trab - pos) || fim3(cyc - pos)) tom(880, .1);
+  }
+}
+function wodIniciar(tipo, cfg) { audio(); wodT = { tipo, cfg, ini: Date.now() + 3000, acc: 0, fase: 'rodando', ult: -4, rounds: 0 }; telaAcesa(true); }
+function wodFim() {
+  const w = wodT; w.fimSeg = Math.min(Math.max(0, wodSeg()), wodTotal()); w.acc = w.fimSeg * 1000; w.ini = null; w.fase = 'fim';
+  tom(1175, .9); falar(w.tipo === 'fortime' && w.fimSeg < wodTotal() ? 'boa! tempo registrado' : 'tempo!'); vibrar([300, 120, 300]); telaAcesa(false);
+  if (location.hash === '#/timer/' + w.tipo) telaTimer(w.tipo);
+}
+function tickWod() {
+  if (!wodT) return;
+  if (wodT.fase === 'rodando') {
+    const s = Math.floor(wodSeg());
+    while (wodT && wodT.fase === 'rodando' && wodT.ult < s) { wodT.ult++; wodEvento(wodT.ult); }
+  }
+  if (!wodT) return;
+  const est = wodEstado(wodSeg());
+  const el = $('#wt-tempo'); if (el) { el.textContent = est.tempo; el.classList.toggle('conta', !!est.conta); }
+  const f = $('#wt-fase'); if (f) f.textContent = est.fase;
+  const a = $('#anel-w'); if (a) { a.style.strokeDashoffset = (a.style.getPropertyValue('--c') * (1 - Math.max(0, Math.min(1, est.frac)))).toFixed(1); a.style.stroke = est.cor; }
+  const mini = $('#wt-mini'); if (mini) mini.textContent = est.tempo;
+}
+setInterval(tickWod, 200);
+function telaTimer(tipo) {
+  const T0 = TIMERS[tipo]; if (!T0) { location.replace('#/inicio'); return; }
+  const meu = wodT && wodT.tipo === tipo;
+  if (!meu) {
+    const cfg = { ...CFG0[tipo], ...(db.cfgTimer?.[tipo] || {}) };
+    const sel = (k, n, ops, fmt = v => v) => `<label class="campo"><span>${n}</span><select data-k="${k}">${ops.map(v => `<option value="${v}" ${cfg[k] === v ? 'selected' : ''}>${fmt(v)}</option>`).join('')}</select></label>`;
+    const faixa = (a, b, p = 1) => Array.from({ length: Math.floor((b - a) / p) + 1 }, (_, i) => a + i * p);
+    const campos = tipo === 'amrap' ? sel('min', 'Duração', faixa(3, 40), v => v + ' min')
+      : tipo === 'emom' ? `<div class="dois">${sel('min', 'Duração', faixa(4, 40), v => v + ' min')}${sel('int', 'A cada', [1, 2, 3, 4, 5], v => v === 1 ? '1 minuto' : v + ' minutos')}</div>`
+      : tipo === 'fortime' ? sel('cap', 'Tempo limite (time cap)', [0, ...faixa(5, 60, 5)], v => v ? v + ' min' : 'Sem limite')
+      : `<div class="tres">${sel('rounds', 'Rounds', faixa(4, 20))}${sel('trab', 'Trabalho', [10, 15, 20, 30, 40, 45, 60], v => v + ' s')}${sel('desc', 'Descanso', [5, 10, 15, 20, 30], v => v + ' s')}</div>`;
+    const t = tela(T0.nome, `<p class="muted" style="margin-top:2px">${T0.sub}</p>
+      ${wodT ? `<div class="pilula" style="margin-top:12px">${IC.relogio}<span style="flex:1">O timer de ${TIMERS[wodT.tipo].nome} em andamento será encerrado</span></div>` : ''}
+      <div class="form" style="margin-top:18px">${campos}</div>
+      <div class="dica" style="margin-top:16px">Contagem <b>3, 2, 1, vai!</b> com bipe e voz.${tipo === 'emom' ? ' Aviso a cada novo minuto.' : tipo === 'tabata' ? ' Voz em cada troca de trabalho e descanso.' : tipo === 'amrap' ? ' Toque em +1 round a cada volta.' : ' Toque em Terminei ao acabar.'}</div>
+      <button class="btn pri bloco pulsa" id="comecar" style="margin-top:22px;min-height:58px;font-size:18px">${IC.play}Começar</button>`, { voltar: '#/inicio' });
+    $$('[data-k]', t).forEach(s => s.onchange = () => { cfg[s.dataset.k] = +s.value; db.cfgTimer = { ...(db.cfgTimer || {}), [tipo]: { ...cfg } }; salvar(); });
+    $('#comecar', t).onclick = () => { wodIniciar(tipo, { ...cfg }); telaTimer(tipo); };
+    return;
+  }
+  const w = wodT, est = wodEstado(wodSeg()), fim = w.fase === 'fim';
+  const t = tela(T0.nome, `<div class="crono-anel wod">${anel(est.frac, 290, 4, 'anel-w')}<div class="crono-in">
+      <div id="wt-fase" class="wt-fase">${est.fase}</div>
+      <div class="crono ${est.conta ? 'conta' : ''}" id="wt-tempo">${est.tempo}</div>
+      <div class="wt-fase" style="color:var(--faint)">${tipo === 'amrap' ? w.cfg.min + ' min' : tipo === 'tabata' ? w.cfg.trab + 's / ' + w.cfg.desc + 's' : tipo === 'emom' ? 'a cada ' + w.cfg.int + ' min' : ''}</div></div></div>
+    ${fim ? `<div class="dica" style="text-align:center;margin-top:16px">${tipo === 'fortime' ? `Tempo: <b>${fmtSeg(w.fimSeg)}</b>` : tipo === 'amrap' ? `Resultado: <b>${w.rounds} rounds</b>` : '<b>Treino concluído!</b>'}</div>
+      <button class="btn pri bloco pulsa" id="registrar" style="margin-top:16px">${IC.check}Registrar no WOD de hoje</button>
+      <button class="btn bloco" id="novo" style="margin-top:10px">Novo timer</button>`
+    : `${tipo === 'amrap' ? `<button class="btn pri bloco grande" id="round" style="margin-top:18px">+1 ROUND</button>` : ''}
+      ${tipo === 'fortime' ? `<button class="btn pri bloco grande" id="terminei" style="margin-top:18px">TERMINEI!</button>` : ''}
+      <div class="crono-bts" style="margin-top:12px"><button class="btn" id="zerar">Zerar</button><button class="btn ${tipo === 'amrap' || tipo === 'fortime' ? '' : 'pri'}" id="pausa">${w.ini ? IC.pausa + 'Pausar' : IC.play + 'Continuar'}</button></div>`}`,
+    { voltar: '#/inicio' });
+  $('#round', t)?.addEventListener('click', () => { if (wodSeg() < 0 || !w.ini) return; w.rounds++; tom(1320, .08); vibrar(30); $('#wt-fase').textContent = wodEstado(wodSeg()).fase; });
+  $('#terminei', t)?.addEventListener('click', () => { if (wodSeg() > 0) wodFim(); });
+  $('#pausa', t)?.addEventListener('click', () => {
+    if (wodSeg() < 0) return;
+    if (w.ini) { w.acc += Date.now() - w.ini; w.ini = null; w.fase = 'pausado'; telaAcesa(false); try { speechSynthesis.cancel(); } catch (e) {} }
+    else { w.ini = Date.now(); w.fase = 'rodando'; telaAcesa(true); }
+    telaTimer(tipo);
+  });
+  $('#zerar', t)?.addEventListener('click', async () => {
+    if (!await confirmar('Encerrar este timer?', { titulo: 'Zerar timer', ok: 'Zerar', perigo: true })) return;
+    wodT = null; telaAcesa(false); try { speechSynthesis.cancel(); } catch (e) {} telaTimer(tipo);
+  });
+  $('#novo', t)?.addEventListener('click', () => { wodT = null; telaTimer(tipo); });
+  $('#registrar', t)?.addEventListener('click', () => {
+    const q = new URLSearchParams({ tw: tipo }); if (tipo === 'fortime') q.set('seg', Math.round(w.fimSeg)); if (tipo === 'amrap') q.set('rounds', w.rounds);
+    wodT = null; location.hash = '#/wod/novo?' + q;
   });
 }
 
