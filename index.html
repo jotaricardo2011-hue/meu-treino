@@ -250,6 +250,31 @@ main{position:relative;z-index:1}
 .segm a{text-align:center;padding:9px 4px;border-radius:999px;font-size:13.5px;font-weight:600;background:var(--glass);border:1px solid var(--glass-bd);color:var(--muted);transition:transform 160ms var(--ease-out)}
 .segm a:active{transform:scale(.96)}
 .segm a.on{background:linear-gradient(180deg,#ff4c4c,#d0101c);border-color:transparent;color:#fff;box-shadow:0 0 16px rgba(var(--glow),.55)}
+/* aparelhos */
+.busca-ap{position:relative;display:block}
+.busca-ap svg{position:absolute;left:13px;top:13px;color:var(--faint)}
+.busca-ap input{width:100%;height:48px;border-radius:14px;border:1px solid var(--glass-bd);background:var(--glass);padding:0 14px 0 44px;outline:none;font-size:16px}
+.busca-ap input:focus{border-color:rgba(var(--glow),.6);box-shadow:0 0 0 3px rgba(var(--glow),.18)}
+.ap-topo{text-align:center;padding-top:4px}
+.ap-foto{width:220px;height:220px;margin:6px auto 0;position:relative;isolation:isolate}
+.ap-foto::before{content:'';position:absolute;inset:8%;border-radius:50%;background:rgba(var(--glow),.85);filter:blur(22px);z-index:-1;animation:halo 3.4s ease-in-out infinite}
+.ap-foto img{width:100%;height:100%;border-radius:50%;display:block}
+img.prov{filter:saturate(.6) brightness(.85)}
+.musc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 6px 10px;border-radius:16px;background:var(--glass);border:1px solid rgba(var(--glow),.35);box-shadow:0 0 16px rgba(var(--glow),.15);transition:transform 160ms var(--ease-out)}
+.mg:active{transform:scale(.96)}
+.mg .mini{width:58px;height:58px}
+.mg b{font-size:14px;line-height:1.2}
+.mg small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--pri)}
+.mg.sec{border-color:var(--glass-bd);box-shadow:none}
+.mg.sec small{color:var(--faint)}
+.mg.sec .mini::before{opacity:.25}
+.ap-link{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px 10px 10px;border-radius:16px;background:var(--glass);border:1px solid rgba(var(--glow),.35);box-shadow:0 0 16px rgba(var(--glow),.12);transition:transform 160ms var(--ease-out)}
+.ap-link:active{transform:scale(.98)}
+.ap-link small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--faint)}
+.ap-link b{font-size:16px}
+.ap-link .mini{width:46px;height:46px}
+.aba{font-size:11px}
 /* tela de bloqueio (sem link válido) */
 .bloq .topo,.bloq .abas,.bloq #timer{display:none!important}
 .bloqueio{min-height:86vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px 6px}
@@ -317,6 +342,7 @@ main{position:relative;z-index:1}
   <a class="aba" data-aba="inicio" href="#/inicio"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Início</a>
   <a class="aba" id="aba2" data-aba="fichas" href="#/fichas"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v3H8z"/><path d="M16 5h3v16H5V5h3M9 12h6M9 16h4"/></svg><span>Fichas</span></a>
   <a class="aba" data-aba="calendario" href="#/calendario"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</a>
+  <a class="aba" data-aba="aparelhos" href="#/aparelhos"><svg class="i" viewBox="0 0 24 24"><path d="M6 8v8M3.5 10v4M18 8v8M20.5 10v4M6 12h12"/></svg>Aparelhos</a>
   <a class="aba" data-aba="evolucao" href="#/evolucao"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 16l5-5 4 3 6-7"/><path d="M16 7h4v4"/></svg>Evolução</a>
 </nav>
 <div id="toast" role="status"></div>
@@ -330,7 +356,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const pad = n => String(n).padStart(2, '0');
 const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : 0; };
-const fmtN = n => String(Math.round(n * 10) / 10).replace('.', ',');
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const fmtN = n =>String(Math.round(n * 10) / 10).replace('.', ',');
 function fmtSeg(s) { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${pad(m)}:${pad(x)}` : `${m}:${pad(x)}`; }
 const LS = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -591,8 +618,10 @@ const ROTAS = [
   [/^#\/wod\/novo(\?.*)?$/, () => telaEditarWod(null)],
   [/^#\/wod\/([\w-]+)$/, m => telaEditarWod(m[1])],
   [/^#\/timer\/(\w+)$/, m => telaTimer(m[1])],
+  [/^#\/aparelhos(\?.*)?$/, () => telaAparelhos()],
+  [/^#\/aparelho\/(\w+)$/, m => telaAparelho(m[1])],
 ];
-const ABA_DE = h => { const p = h.slice(2).split(/[/?]/)[0]; return { grupo: 'inicio', ex: 'inicio', cardio: 'inicio', ajustes: 'inicio', ficha: 'fichas', mov: 'inicio', timer: 'inicio' }[p] || p; };
+const ABA_DE = h => { const p = h.slice(2).split(/[/?]/)[0]; return { grupo: 'inicio', ex: 'inicio', cardio: 'inicio', ajustes: 'inicio', ficha: 'fichas', mov: 'inicio', timer: 'inicio', aparelho: 'aparelhos' }[p] || p; };
 function rotear() {
   passos++;
   const h = location.hash || '#/inicio';
@@ -661,6 +690,7 @@ function telaExercicio(id) {
     const t = tela(ex.nome, `<div class="banner"><img src="img/${ex.g}.webp" alt=""><div><div class="muted">${GNOME[ex.g]}</div>
         <div class="chips" style="margin-top:6px"><span class="chip">${ex.s} séries</span><span class="chip">${ex.tempo ? fmtSeg(ex.tempo) : ex.r + ' reps'}</span>${ex.kg ? `<span class="chip">${fmtN(ex.kg)} kg</span>` : ''}<span class="chip">⏱ ${fmtSeg(ex.desc)}</span></div></div></div>
       ${ex.obs ? `<p class="muted" style="white-space:pre-wrap;margin-top:8px">${esc(ex.obs)}</p>` : ''}
+      ${apDoEx(ex) ? `<a class="ap-link" href="#/aparelho/${apDoEx(ex)}"><span class="mini">${imgAp(AP[apDoEx(ex)])}</span><span style="flex:1"><small>Aparelho</small><b>${esc(AP[apDoEx(ex)].nome)}</b></span>${SETA}</a>` : ''}
       <div class="dica">${ult ? `<b>Última vez (${fmtCurta(ult.data)}):</b> ${esc(resumoLog(ult))}` : '<b>Primeira vez</b> neste exercício. Ajuste a carga e marque cada série.'}${rec.kg ? `<br>🏆 Recorde: <b>${fmtN(rec.kg)} kg</b>` : ''}</div>
       ${ex.tempo ? `<button class="btn bloco" id="exec" style="margin-top:12px">${IC.relogio}Cronometrar execução (${fmtSeg(ex.tempo)})</button>` : ''}
       <div class="ser cab"><span></span><span>Carga (kg)</span><span>${ex.tempo ? 'Tempo (s)' : 'Reps'}</span><span></span></div>
@@ -703,6 +733,7 @@ function telaEditarEx(id) {
   const t = tela(orig ? 'Editar exercício' : 'Novo exercício', `<form class="form" id="f" onsubmit="return false">
       <label class="campo"><span>Nome do exercício</span><input name="nome" value="${esc(r.nome)}" placeholder="Ex.: Supino reto"></label>
       <label class="campo"><span>Grupo muscular</span><select name="g">${GRUPOS.filter(([g]) => g !== 'cardio').map(([g, n]) => `<option value="${g}" ${r.g === g ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="campo"><span>Aparelho</span><select name="ap"><option value="">Sem aparelho</option>${Object.entries(CAT_AP).filter(([k]) => k !== 'cardio').map(([k, n]) => `<optgroup label="${n}">${APARELHOS.filter(a => a.cat === k).map(a => `<option value="${a.id}" ${apDoEx(r) === a.id ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <div class="tres"><label class="campo"><span>Séries</span><input name="s" inputmode="numeric" value="${r.s}"></label>
         <label class="campo"><span>Repetições</span><input name="r" inputmode="numeric" value="${r.r}"></label>
         <label class="campo"><span>Carga (kg)</span><input name="kg" inputmode="decimal" value="${r.kg ? fmtN(r.kg) : ''}" placeholder="0"></label></div>
@@ -1245,6 +1276,99 @@ function telaTimer(tipo) {
     const q = new URLSearchParams({ tw: tipo }); if (tipo === 'fortime') q.set('seg', Math.round(w.fimSeg)); if (tipo === 'amrap') q.set('rounds', w.rounds);
     wodT = null; location.hash = '#/wod/novo?' + q;
   });
+}
+
+/* =====================================================================
+   APARELHOS: catálogo com foto, músculos trabalhados, dica e "onde fica"
+   ===================================================================== */
+// [id, nome, outros nomes, categoria, músculos principais, secundários, dica]
+const CAT_AP = { maq: 'Máquinas', polia: 'Polias e cabos', livre: 'Pesos livres', cardio: 'Cárdio' };
+const APARELHOS = [
+  ['legpress', 'Leg press 45°', 'Leg press', 'maq', ['perna', 'gluteos'], ['posterior', 'panturrilha'], 'Pés na largura dos ombros, no meio da plataforma. Desça até os joelhos formarem 90° e não trave os joelhos ao subir.'],
+  ['extensora', 'Cadeira extensora', 'Extensora', 'maq', ['perna'], [], 'Ajuste o encosto para o joelho ficar alinhado com o eixo da máquina e o rolo logo acima do tornozelo. Suba sem dar tranco.'],
+  ['mesaflexora', 'Mesa flexora', 'Flexora deitada', 'maq', ['posterior'], ['panturrilha'], 'Deitado de bruços, com o rolo logo acima do calcanhar. Mantenha o quadril colado no banco.'],
+  ['cadeiraflexora', 'Cadeira flexora', 'Flexora sentada', 'maq', ['posterior'], [], 'Joelho alinhado com o eixo da máquina e a coxa presa pelo apoio de cima. Puxe o rolo para baixo e volte devagar.'],
+  ['abdutora', 'Cadeira abdutora', 'Abdução', 'maq', ['gluteos'], [], 'Sentado com a coluna apoiada, abra as pernas para fora e controle a volta.'],
+  ['adutora', 'Cadeira adutora', 'Adução', 'maq', ['perna'], ['gluteos'], 'Trabalha a parte interna da coxa. Feche as pernas sem deixar os apoios baterem.'],
+  ['hack', 'Hack', 'Agachamento hack', 'maq', ['perna', 'gluteos'], ['posterior'], 'Costas e ombros apoiados. Desça até 90° sem tirar os calcanhares da plataforma.'],
+  ['smith', 'Smith', 'Barra guiada', 'maq', ['perna', 'gluteos'], ['peito', 'ombro'], 'A barra corre presa num trilho, o que dá mais segurança para agachar e fazer supino. Gire o pulso para soltar e travar a barra.'],
+  ['pantempe', 'Panturrilha em pé', 'Gêmeos em pé', 'maq', ['panturrilha'], [], 'Ombros sob as almofadas e a ponta dos pés no degrau. Suba o máximo e desça alongando.'],
+  ['pantsentado', 'Panturrilha sentado', 'Gêmeos sentado', 'maq', ['panturrilha'], [], 'Apoio sobre a coxa, perto do joelho, e a ponta dos pés no degrau. Suba na ponta dos pés.'],
+  ['peckdeck', 'Peck deck (voador)', 'Voador · crucifixo máquina', 'maq', ['peito'], ['ombro'], 'Banco numa altura em que os braços fiquem na linha do peito. De frente para o encosto, serve para o crucifixo invertido (ombro).'],
+  ['supinomaq', 'Supino máquina', 'Chest press', 'maq', ['peito'], ['triceps', 'ombro'], 'Pegadores na altura do meio do peito. Empurre sem tirar as costas do encosto.'],
+  ['remadamaq', 'Remada máquina', 'Remada articulada', 'maq', ['costas'], ['biceps', 'trapezio'], 'Peito apoiado na almofada. Puxe os pegadores levando os cotovelos para trás.'],
+  ['desenvmaq', 'Desenvolvimento máquina', 'Shoulder press', 'maq', ['ombro'], ['triceps'], 'Pegadores na altura dos ombros. Empurre para cima sem arquear a lombar.'],
+  ['gluteomaq', 'Glúteo máquina', 'Coice · glúteo 4 apoios', 'maq', ['gluteos'], ['posterior'], 'Apoie o peito e empurre a plataforma para trás com o calcanhar, sem arquear as costas.'],
+  ['puxador', 'Puxador frontal', 'Pulley · pulldown · puxada alta', 'polia', ['costas'], ['biceps'], 'Coxas presas sob o apoio. Puxe a barra até a altura do peito, nunca atrás da nuca.'],
+  ['remadabaixa', 'Remada baixa', 'Remada sentada na polia', 'polia', ['costas'], ['biceps', 'trapezio'], 'Coluna reta e pés apoiados. Puxe o triângulo até o umbigo, juntando as escápulas.'],
+  ['crossover', 'Crossover', 'Estação de polias', 'polia', ['peito'], ['ombro', 'triceps', 'gluteos'], 'Duas polias com altura regulável. Serve para crucifixo em pé, tríceps, rosca e glúteo na polia.'],
+  ['poliatriceps', 'Polia alta (tríceps)', 'Tríceps pulley', 'polia', ['triceps'], [], 'Cotovelos colados ao corpo. Só o antebraço se move para baixo.'],
+  ['bancoreto', 'Banco reto', 'Supino reto', 'livre', ['peito'], ['triceps', 'ombro'], 'Para supino reto com barra ou halteres. Pés firmes no chão e escápulas encaixadas no banco.'],
+  ['bancoinclinado', 'Banco inclinado', 'Supino inclinado', 'livre', ['peito', 'ombro'], ['triceps'], 'Inclinação entre 30° e 45°, que foca a parte de cima do peito.'],
+  ['barra', 'Barra e anilhas', 'Barra olímpica · barra W', 'livre', ['perna', 'costas', 'biceps'], ['gluteos', 'triceps', 'trapezio'], 'Use as presilhas para prender as anilhas. A barra W alivia o punho na rosca e no tríceps testa.'],
+  ['halteres', 'Halteres', 'Dumbbell', 'livre', ['biceps', 'ombro', 'peito'], ['triceps', 'perna'], 'Escolha um peso que permita completar todas as repetições com boa postura.'],
+  ['scott', 'Banco Scott', 'Rosca Scott', 'livre', ['biceps'], ['antebraco'], 'Axila encostada no topo do apoio. Desça sem esticar o cotovelo totalmente.'],
+  ['barrafixa', 'Barra fixa', 'Graviton (barra assistida)', 'livre', ['costas'], ['biceps', 'abdominal'], 'Se ainda não consegue subir, use o graviton ou um elástico para ajudar.'],
+  ['esteira', 'Esteira', '', 'cardio', ['cardio'], ['perna', 'panturrilha'], 'Comece caminhando. A inclinação aumenta o esforço sem precisar correr.'],
+  ['transport', 'Transport (elíptico)', 'Elíptico', 'cardio', ['cardio'], ['perna', 'gluteos'], 'Movimento sem impacto, bom para os joelhos. Use também os braços.'],
+  ['bike', 'Bicicleta ergométrica', 'Bike', 'cardio', ['cardio'], ['perna'], 'Banco na altura do quadril: com o pedal embaixo, o joelho fica quase esticado.'],
+  ['escada', 'Escada', 'Simulador de escada', 'cardio', ['cardio', 'gluteos'], ['perna', 'panturrilha'], 'Não se apoie no corrimão com força. Deixe as pernas fazerem o trabalho.'],
+].map(([id, nome, alt, cat, mp, ms, dica]) => ({ id, nome, alt, cat, mp, ms, dica }));
+const AP = Object.fromEntries(APARELHOS.map(a => [a.id, a]));
+// exercícios que já vêm no app → aparelho
+const EX_AP = {
+  'peito-0': 'bancoreto', 'peito-1': 'bancoinclinado', 'peito-2': 'peckdeck', 'peito-3': 'crossover',
+  'costas-0': 'puxador', 'costas-1': 'barra', 'costas-2': 'remadabaixa', 'costas-3': 'puxador', 'costas-4': 'barrafixa',
+  'ombro-0': 'halteres', 'ombro-1': 'halteres', 'ombro-2': 'halteres', 'ombro-3': 'peckdeck',
+  'biceps-0': 'barra', 'biceps-1': 'halteres', 'biceps-2': 'halteres', 'biceps-3': 'scott',
+  'triceps-0': 'poliatriceps', 'triceps-1': 'barra', 'triceps-2': 'halteres', 'triceps-3': 'bancoreto',
+  'antebraco-0': 'barra', 'antebraco-1': 'barra', 'antebraco-2': 'halteres',
+  'trapezio-0': 'barra', 'trapezio-1': 'halteres', 'trapezio-2': 'barra',
+  'perna-0': 'barra', 'perna-1': 'legpress', 'perna-2': 'extensora', 'perna-3': 'halteres', 'perna-4': 'hack',
+  'posterior-0': 'mesaflexora', 'posterior-1': 'cadeiraflexora', 'posterior-2': 'barra',
+  'gluteos-0': 'barra', 'gluteos-1': 'crossover', 'gluteos-2': 'abdutora', 'gluteos-3': 'halteres',
+  'panturrilha-0': 'pantempe', 'panturrilha-1': 'pantsentado', 'panturrilha-2': 'legpress',
+};
+const MUSC = { perna: 'Quadríceps', posterior: 'Posterior de coxa', gluteos: 'Glúteos', panturrilha: 'Panturrilha', peito: 'Peito', costas: 'Costas', ombro: 'Ombro', biceps: 'Bíceps', triceps: 'Tríceps', antebraco: 'Antebraço', trapezio: 'Trapézio', abdominal: 'Abdômen', cardio: 'Coração e fôlego' };
+// aparelho do exercício: escolhido pela pessoa, o padrão do app ou pelo nome
+function apDoEx(e) {
+  if (e.ap !== undefined) return e.ap || null;
+  if (EX_AP[e.id]) return EX_AP[e.id];
+  const n = norm(e.nome);
+  const a = APARELHOS.find(a => [a.nome, ...a.alt.split('·')].some(x => x.trim() && n.includes(norm(x.replace(/\(.*?\)/g, '')).trim())));
+  return a ? a.id : null;
+}
+const exsDoAp = id => db.exs.filter(e => apDoEx(e) === id);
+const imgAp = a => `<img src="img/aparelhos/${a.id}.webp" alt="" onerror="this.onerror=null;this.src='img/${a.mp[0]}.webp';this.classList.add('prov')">`;
+
+function telaAparelhos() {
+  const p = params(), cat = CAT_AP[p.cat] ? p.cat : '', q = p.q || '';
+  const lista = APARELHOS.filter(a => (!cat || a.cat === cat) && (!q || norm(a.nome + ' ' + a.alt + ' ' + a.mp.map(m => MUSC[m]).join(' ')).includes(norm(q))));
+  const t = tela('Aparelhos', `<p class="muted" style="margin:2px 0 12px">Toque num aparelho para ver como ele é, os músculos que trabalha e como usar.</p>
+    <label class="busca-ap">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<input id="q" value="${esc(q)}" placeholder="Buscar: leg press, costas, glúteo…" autocomplete="off"></label>
+    <div class="chips" style="margin:12px 0 6px"><button class="chip ${!cat ? 'on' : ''}" data-cat="">Todos</button>${Object.entries(CAT_AP).map(([k, n]) => `<button class="chip ${cat === k ? 'on' : ''}" data-cat="${k}">${n}</button>`).join('')}</div>
+    <div id="lista-ap">${lista.map(a => `<a class="linha" href="#/aparelho/${a.id}"><span class="mini">${imgAp(a)}</span><div class="info"><div class="t">${esc(a.nome)}</div><div class="s">${a.mp.map(m => MUSC[m]).join(' · ')}${db.ondeFica?.[a.id] ? ' · 📍 ' + esc(db.ondeFica[a.id]) : ''}</div></div>${SETA}</a>`).join('') || '<div class="vazio"><b>Nada encontrado</b>Tente outro nome ou músculo.</div>'}</div>`);
+  $$('[data-cat]', t).forEach(b => b.onclick = () => location.replace('#/aparelhos?' + new URLSearchParams({ cat: b.dataset.cat, q: $('#q').value })));
+  let tq; $('#q', t).oninput = e => { clearTimeout(tq); tq = setTimeout(() => { location.replace('#/aparelhos?' + new URLSearchParams({ cat, q: e.target.value })); }, 350); };
+  if (q) { const i = $('#q', t); i.focus(); i.setSelectionRange(q.length, q.length); }
+}
+function telaAparelho(id) {
+  const a = AP[id]; if (!a) { location.replace('#/aparelhos'); return; }
+  const exs = exsDoAp(id);
+  const cardio = a.cat === 'cardio' && APAR[id] ? `<a class="linha" href="#/cardio/${id}"><span class="apic">${AP_IC[id]}</span><div class="info"><div class="t">Treinar na ${esc(APAR[id].nome)}</div><div class="s">Cronômetro, distância e calorias</div></div>${SETA}</a>` : '';
+  const t = tela(a.nome, `<div class="ap-topo"><div class="ap-foto">${imgAp(a)}</div>
+      ${a.alt ? `<p class="muted" style="margin-top:12px">Também chamado de <b style="color:var(--ink)">${esc(a.alt.replace(/ · /g, ', '))}</b></p>` : ''}
+      <span class="chip" style="margin-top:8px">${CAT_AP[a.cat]}</span></div>
+    <div class="rot">Músculos que trabalha</div>
+    <div class="musc">${a.mp.map(m => `<a class="mg" href="${m === 'cardio' ? '#/grupo/cardio' : '#/grupo/' + m}"><span class="mini"><img src="img/${m}.webp" alt=""></span><b>${MUSC[m]}</b><small>principal</small></a>`).join('')}
+      ${a.ms.map(m => `<a class="mg sec" href="#/grupo/${m}"><span class="mini"><img src="img/${m}.webp" alt=""></span><b>${MUSC[m]}</b><small>ajuda</small></a>`).join('')}</div>
+    <div class="rot">Como usar</div>
+    <div class="dica" style="margin-top:0">💡 ${esc(a.dica)}</div>
+    <div class="rot">Onde fica na minha academia</div>
+    <label class="campo"><input id="onde" value="${esc(db.ondeFica?.[id] || '')}" placeholder="Ex.: 2º andar, perto da janela"></label>
+    ${exs.length || cardio ? `<div class="rot">Exercícios neste aparelho</div>${cardio}${exs.map(e => `<a class="linha" href="#/ex/${e.id}"><span class="mini"><img src="img/${e.g}.webp" alt=""></span><div class="info"><div class="t">${esc(e.nome)}</div><div class="s">${esc(resumoPresc(e))}</div></div>${SETA}</a>`).join('')}` : ''}`,
+    { voltar: '#/aparelhos' });
+  $('#onde', t).onchange = e => { db.ondeFica = { ...(db.ondeFica || {}), [id]: e.target.value.trim() }; if (!db.ondeFica[id]) delete db.ondeFica[id]; salvar(); toast('Anotado 📍'); };
 }
 
 /* ================= Ajustes ================= */
