@@ -250,6 +250,21 @@ main{position:relative;z-index:1}
 .segm a{text-align:center;padding:9px 4px;border-radius:999px;font-size:13.5px;font-weight:600;background:var(--glass);border:1px solid var(--glass-bd);color:var(--muted);transition:transform 160ms var(--ease-out)}
 .segm a:active{transform:scale(.96)}
 .segm a.on{background:linear-gradient(180deg,#ff4c4c,#d0101c);border-color:transparent;color:#fff;box-shadow:0 0 16px rgba(var(--glow),.55)}
+/* copiar a ficha da academia */
+.cl-f{margin-bottom:16px;padding:12px;border-radius:18px;background:var(--glass);border:1px solid rgba(var(--glow),.3)}
+.cl-nome{width:100%;border:0;background:none;font:800 22px/1.1 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;color:var(--ink);outline:none;padding:2px 0 8px;border-bottom:1px solid var(--glass-bd);margin-bottom:6px}
+.cl-l{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}
+.cl-l:last-child{border-bottom:0}
+.cl-st{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:800;margin-top:6px}
+.cl-st.ok{background:rgba(95,211,154,.18);color:var(--ok)}
+.cl-st.novo{background:rgba(255,200,61,.18);color:#ffc83d}
+.cl-info{flex:1;min-width:0}
+.cl-info select{width:100%;border:0;border-radius:10px;background:var(--soft);padding:8px 10px;font-weight:600;font-size:14.5px;outline:none}
+.cl-info select.cl-g{margin-top:5px;font-weight:500;font-size:13px;color:var(--muted)}
+.cl-x{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--muted);background:var(--soft);flex:none;margin-top:3px}
+.cl-x svg{width:18px;height:18px}
+.cl-ap{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);margin:4px 0 6px}
+.cl-ap input{width:20px;height:20px;accent-color:#ff3b3b;flex:none;margin-top:1px}
 /* montar ficha */
 .fx{display:flex;flex-direction:column;gap:8px}
 .fx-l{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:var(--glass);border:1px solid var(--glass-bd)}
@@ -355,7 +370,7 @@ img.prov{filter:saturate(.6) brightness(.85)}
 <div id="timer" hidden><div class="t-in"><div class="t-barra" id="t-barra"></div><span id="t-rot">Descanso</span><b id="t-tempo">0:00</b><button id="t-mais">+15s</button><button id="t-pular">Pular</button></div></div>
 <nav class="abas">
   <a class="aba" data-aba="inicio" href="#/inicio"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Início</a>
-  <a class="aba" id="aba2" data-aba="fichas" href="#/fichas"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v3H8z"/><path d="M16 5h3v16H5V5h3M9 12h6M9 16h4"/></svg><span>Fichas</span></a>
+  <a class="aba" id="aba2" data-aba="fichas" href="#/fichas"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v3H8z"/><path d="M16 5h3v16H5V5h3M9 12h6M9 16h4"/></svg><span>Treino</span></a>
   <a class="aba" data-aba="calendario" href="#/calendario"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</a>
   <a class="aba" data-aba="aparelhos" href="#/aparelhos"><svg class="i" viewBox="0 0 24 24"><path d="M6 8v8M3.5 10v4M18 8v8M20.5 10v4M6 12h12"/></svg>Aparelhos</a>
   <a class="aba" data-aba="evolucao" href="#/evolucao"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 16l5-5 4 3 6-7"/><path d="M16 7h4v4"/></svg>Evolução</a>
@@ -624,6 +639,7 @@ const ROTAS = [
   [/^#\/cardio\/(\w+)$/, m => telaCardio(m[1])],
   [/^#\/fichas$/, () => telaFichas()],
   [/^#\/ficha\/nova$/, () => telaEditarFicha(null)],
+  [/^#\/ficha\/colar$/, () => telaColar()],
   [/^#\/ficha\/([\w-]+)\/editar$/, m => telaEditarFicha(m[1])],
   [/^#\/ficha\/([\w-]+)$/, m => telaFicha(m[1])],
   [/^#\/calendario(\?.*)?$/, () => telaCalendario()],
@@ -645,7 +661,7 @@ function rotear() {
     const m = h.match(re);
     if (m) {
       const a2 = $('#aba2'), cross = db.modo === 'cross';
-      a2.dataset.aba = cross ? 'wod' : 'fichas'; a2.href = cross ? '#/wod' : '#/fichas'; $('span', a2).textContent = cross ? 'WOD' : 'Fichas';
+      a2.dataset.aba = cross ? 'wod' : 'fichas'; a2.href = cross ? '#/wod' : '#/fichas'; $('span', a2).textContent = cross ? 'WOD' : 'Treino';
       animar = true; fn(m); animar = false; $$('.aba').forEach(a => a.classList.toggle('on', a.dataset.aba === ABA_DE(h))); scrollTo(0, 0); return; }
   }
   location.replace('#/inicio');
@@ -667,7 +683,7 @@ function telaInicio() {
   const naSemana = [...dias.keys()].filter(d => d >= sem).length, noMes = [...dias.keys()].filter(d => d.startsWith(mes)).length, seq = sequencia();
   const p = proximaFicha();
   const prox = p ? `<a class="card" href="#/ficha/${p.f.id}"><div class="info"><small>${p.hoje ? 'Treino de hoje' : 'Próximo treino'}</small><b>${esc(p.f.nome)}</b><span>${p.f.exs.length} exercícios${p.hoje ? ` · ${p.f.exs.filter(feitoHoje).length} feitos` : ''}</span></div>${IC.dir}</a>`
-    : `<a class="card fraco" href="#/ficha/nova"><div class="info"><small>Fichas</small><b>Monte seu treino A/B/C</b><span>Escolha os exercícios de cada dia</span></div>${IC.dir}</a>`;
+    : `<a class="card fraco" href="#/fichas"><div class="info"><small>Seu treino</small><b>Coloque o seu treino</b><span>Copie a ficha da academia ou monte do zero</span></div>${IC.dir}</a>`;
   const c = db.crono;
   const crono = c && (c.ini || c.acc) ? `<a class="pilula" href="#/cardio/${c.ap}">${AP_IC[c.ap]}<span style="flex:1">${APAR[c.ap].nome} ${c.ini ? 'em andamento' : 'pausado'}</span><span class="num" id="crono-mini">${fmtSeg(cronoSeg())}</span></a>` : '';
   tela('', `<div class="ola"><p class="cap">${fmtData(hojeISO())}</p><h2 style="margin-top:4px">${saud}${db.nome ? ', ' + esc(db.nome) : ''}</h2></div>
@@ -837,11 +853,155 @@ function telaCardio(ap) {
 
 /* ================= Fichas ================= */
 function gruposDa(f) { return [...new Set(f.exs.map(id => exDe(id)?.g).filter(Boolean))].map(g => GNOME[g]); }
+/* ================= Aba Treino ================= */
+function opcoesNovoTreino() {
+  menu([
+    { txt: 'Copiar a ficha da academia', sub: 'Cole ou digite a lista. Funciona com A, B, C, D, E…', ic: svg('<path d="M9 4h6v3H9z"/><path d="M15 5h3v16H6V5h3M9 12h6M9 16h4"/>'), fn: () => { location.hash = '#/ficha/colar'; } },
+    { txt: 'Montar do zero', sub: 'Escolha exercício por exercício', ic: IC.mais, fn: () => { location.hash = '#/ficha/nova'; } },
+  ], 'Como quer montar o treino?');
+}
 function telaFichas() {
-  tela('Fichas', `<p class="muted" style="margin-bottom:6px">Monte o treino de cada dia (A, B, C…). O app sugere a próxima na tela inicial.</p>
-    ${db.fichas.length ? db.fichas.map(f => `<a class="linha" href="#/ficha/${f.id}"><div class="info"><div class="t">${esc(f.nome)}</div><div class="s">${f.exs.length} exercícios · ${esc(gruposDa(f).join(', ') || 'vazia')}</div></div>${SETA}</a>`).join('')
-      : '<div class="vazio"><b>Nenhuma ficha ainda</b>Toque no + no alto da tela.</div>'}`,
-    { acao: `<a class="ic azul" href="#/ficha/nova" aria-label="Nova ficha">${IC.mais}</a>` });
+  const p = proximaFicha();
+  const t = tela('Meu treino', `${p ? `<div class="card" style="margin-top:2px"><div class="info"><small>${p.hoje ? 'Treino de hoje' : 'Próximo treino'}</small><b>${esc(p.f.nome)}</b><span>${p.f.exs.length} exercícios</span></div></div>
+      <a class="btn pri bloco pulsa" href="#/ficha/${p.f.id}" style="margin-top:10px">${IC.play}${p.hoje ? 'Continuar treino' : 'Começar treino'}</a>` : ''}
+    ${db.fichas.length ? `<div class="rot">Minhas fichas</div>${db.fichas.map(f => `<a class="linha" href="#/ficha/${f.id}"><div class="info"><div class="t">${esc(f.nome)}</div><div class="s">${f.exs.length} exercícios · ${esc(gruposDa(f).join(', ') || 'vazia')}</div></div>${SETA}</a>`).join('')}
+      <button class="btn bloco" id="mais-ficha" style="margin-top:14px;border:1px dashed var(--glass-bd)">${IC.mais}Adicionar treino</button>`
+      : `<div class="vazio" style="padding-bottom:16px"><b>Vamos colocar o seu treino?</b>Escolha como prefere montar.</div>
+      <a class="btn pri bloco" href="#/ficha/colar" style="min-height:64px">Copiar a ficha da academia</a>
+      <a class="btn bloco" href="#/ficha/nova" style="margin-top:10px">Montar do zero</a>`}`,
+    { acao: `<button class="ic azul" id="mais-topo" aria-label="Adicionar treino">${IC.mais}</button>` });
+  $('#mais-topo', t.parentNode)?.addEventListener('click', opcoesNovoTreino);
+  $('#mais-ficha', t)?.addEventListener('click', opcoesNovoTreino);
+}
+
+/* ---------- copiar a ficha da academia: lê o texto colado ---------- */
+// sinônimos → exercício que já vem no app (só usa se ele existir)
+const SINONIMOS = [
+  [/supino.*inclin/, 'peito-1'], [/crucifixo.*invertid|voador invertid|peck.*invertid/, 'ombro-3'], [/crucifixo|voador|peck ?deck|fly/, 'peito-2'], [/cross ?over/, 'peito-3'], [/supino/, 'peito-0'], [/flex(ao|oes) de braco/, 'peito-4'],
+  [/remada curvada|remada com barra/, 'costas-1'], [/remada (baixa|sentad|polia|triangulo)/, 'costas-2'], [/barra fixa|graviton/, 'costas-4'], [/pull ?down|pulldown/, 'costas-3'], [/puxada|pulley frente|puxador/, 'costas-0'],
+  [/desenvolvimento/, 'ombro-0'], [/elevacao lateral/, 'ombro-1'], [/elevacao frontal/, 'ombro-2'],
+  [/rosca (de )?punho invertid/, 'antebraco-1'], [/rosca (de )?punho/, 'antebraco-0'], [/fazendeiro|farmer/, 'antebraco-2'],
+  [/rosca direta/, 'biceps-0'], [/rosca alternad/, 'biceps-1'], [/martelo/, 'biceps-2'], [/scott/, 'biceps-3'],
+  [/triceps testa|testa/, 'triceps-1'], [/frances/, 'triceps-2'], [/mergulho|paralela/, 'triceps-3'], [/triceps.*(pulley|corda|polia|barra|cabo)|pulley.*triceps/, 'triceps-0'],
+  [/encolhimento.*halter/, 'trapezio-1'], [/encolhimento/, 'trapezio-0'], [/remada alta/, 'trapezio-2'],
+  [/abdominal infra|infra/, 'abdominal-1'], [/obliquo/, 'abdominal-2'], [/prancha/, 'abdominal-3'], [/abdominal|abdomen|crunch/, 'abdominal-0'],
+  [/agachamento sumo|sumo/, 'gluteos-3'], [/hack/, 'perna-4'], [/leg ?press|leg 45/, 'perna-1'], [/extensora/, 'perna-2'], [/afundo|passada|bulgaro/, 'perna-3'], [/agachamento/, 'perna-0'],
+  [/mesa flexora|flexora deitad/, 'posterior-0'], [/cadeira flexora|flexora sentad/, 'posterior-1'], [/flexora em pe/, 'posterior-3'], [/flexora/, 'posterior-0'], [/stiff|terra romeno/, 'posterior-2'],
+  [/elevacao pelvica|hip thrust|pelvica/, 'gluteos-0'], [/gluteo.*(polia|cabo)|coice/, 'gluteos-1'], [/abdu(cao|tora)/, 'gluteos-2'],
+  [/panturrilha.*sentad|gemeos sentad/, 'panturrilha-1'], [/panturrilha.*leg/, 'panturrilha-2'], [/panturrilha|gemeos/, 'panturrilha-0'],
+];
+// palavra-chave → grupo, para criar exercícios que o app ainda não tem
+const GRUPO_POR_PALAVRA = [
+  [/punho|antebraco/, 'antebraco'], [/encolhimento|trapezio/, 'trapezio'], [/panturrilha|gemeos/, 'panturrilha'],
+  [/gluteo|pelvica|abdu|hip|coice|sumo/, 'gluteos'], [/flexora|stiff|posterior|terra/, 'posterior'],
+  [/agachamento|leg|extensora|afundo|passada|bulgaro|hack|adutor|perna|quadriceps/, 'perna'],
+  [/triceps|frances|testa|mergulho|coice de triceps/, 'triceps'], [/rosca|biceps|martelo|scott/, 'biceps'],
+  [/desenvolvimento|elevacao|ombro|arnold|face pull/, 'ombro'], [/puxada|remada|pulldown|pull|barra fixa|costas|serrote|dorsal/, 'costas'],
+  [/supino|crucifixo|voador|peck|peito|flexao|cross/, 'peito'], [/abdominal|prancha|crunch|abdomen|core/, 'abdominal'],
+];
+const PALAVRAS_FRACAS = new Set(['de', 'da', 'do', 'com', 'na', 'no', 'em', 'e', 'a', 'o', 'as', 'os', 'para', 'c']);
+const palavras = s => norm(s).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !PALAVRAS_FRACAS.has(w));
+function acharExercicio(nome) {
+  const n = norm(nome).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const igual = db.exs.find(e => norm(e.nome).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim() === n); if (igual) return igual.id;
+  for (const [re, id] of SINONIMOS) if (re.test(n) && exDe(id)) return id;
+  const w = palavras(nome); let melhor = null, nota = 0;
+  for (const e of db.exs) { const we = palavras(e.nome), c = w.filter(x => we.includes(x)).length, s = c / Math.max(w.length, we.length); if (s > nota) { nota = s; melhor = e.id; } }
+  return nota >= 0.6 ? melhor : null;
+}
+const grupoDoNome = nome => (GRUPO_POR_PALAVRA.find(([re]) => re.test(norm(nome))) || [0, 'peito'])[1];
+function lerFicha(texto) {
+  const fichas = []; let atual = null;
+  const nova = nome => { atual = { nome, itens: [] }; fichas.push(atual); };
+  for (let linha of texto.split(/\r?\n/)) {
+    linha = linha.replace(/^\s*(?:[-–—•*·▪►✅✔️☑️🔹🔸👉]+\s*|\d{1,2}\s*[.)º°-]\s+)/u, '').trim();
+    if (!linha) continue;
+    const l = norm(linha);
+    let s = 0, r = 0, tempo = 0, kg = 0, m;
+    if ((m = l.match(/(\d+)\s*[x×*]\s*(\d+)(?:\s*(?:a|-|\/|ate)\s*(\d+))?\s*(s\b|seg|segundos|")?/))) { s = +m[1]; r = +m[2]; if (m[4]) { tempo = r; } }
+    else if ((m = l.match(/(\d+)\s*series?\s*(?:de|x|com)?\s*(\d+)/))) { s = +m[1]; r = +m[2]; }
+    if ((m = l.match(/(\d+(?:[.,]\d+)?)\s*(?:kg|kgs|quilos?)\b/))) kg = num(m[1]);
+    const cabecalho = !s && !kg && (/^(treino|ficha|dia|semana|segunda|terca|quarta|quinta|sexta|sabado|domingo)\b/.test(l) || /^[a-h]\s*(?:[-–:)]|$)/.test(l) || /:$/.test(l));
+    if (cabecalho) {
+      let nome = linha.replace(/:$/, '').replace(/\s+[-–]\s+|\s*:\s+/g, ' · ').trim();
+      if (/^[a-h]$/i.test(nome)) nome = 'Treino ' + nome.toUpperCase();
+      else if (/^[a-h]\s*[-–:)]/i.test(nome)) nome = 'Treino ' + nome[0].toUpperCase() + ' · ' + nome.slice(1).replace(/^\s*[-–:)·]\s*/, '');
+      nova(nome); continue;
+    }
+    // nome = a linha sem séries, carga e observações
+    let nome = linha.replace(/\(.*?\)/g, ' ')
+      .replace(/\d+\s*[x×*]\s*\d+(?:\s*(?:a|-|\/|até|ate)\s*\d+)?\s*(?:s\b|seg\w*|")?\s*(?:reps?|repeti\w*)?/i, ' ')
+      .replace(/\d+\s*s[ée]ries?\s*(?:de|x|com)?\s*\d+\s*(?:reps?|repeti\w*)?/i, ' ')
+      .replace(/\d+(?:[.,]\d+)?\s*(?:kg|kgs|quilos?)\b/i, ' ')
+      .replace(/\b(?:carga|descanso|desc|intervalo)\b.*$/i, ' ')
+      .replace(/\s+/g, ' ').replace(/^[\s\-–:|,;]+|[\s\-–:|,;]+$/g, '').trim();
+    if (!nome || !/[a-z]/i.test(nome)) continue;
+    if (!atual) nova('Meu treino');
+    const id = acharExercicio(nome);
+    atual.itens.push({ nome: nome[0].toUpperCase() + nome.slice(1), id, g: id ? exDe(id).g : grupoDoNome(nome), s: s || (id ? exDe(id).s : 3), r: r || (id ? exDe(id).r : 12), kg: kg || (id ? exDe(id).kg : 0), tempo });
+  }
+  return fichas.filter(f => f.itens.length);
+}
+const EXEMPLO_FICHA = 'Treino A - Peito e tríceps\nSupino reto 4x10 30kg\nCrucifixo máquina 3x12\nTríceps corda 3x12 20kg\n\nTreino B - Costas e bíceps\nPuxada frontal 4x10 40kg\nRemada baixa 3x12\nRosca direta 3x10 12kg';
+function telaColar() {
+  let texto = '', lidas = null;
+  const soExemplo = () => db.fichas.length && db.fichas.every(f => ['fa', 'fb', 'fc'].includes(f.id));
+  let apagarExemplo = soExemplo();
+  const opcoesEx = sel => `${GRUPOS.filter(([g]) => g !== 'cardio').map(([g, n]) => `<optgroup label="${n}">${db.exs.filter(e => e.g === g).map(e => `<option value="${e.id}" ${sel === e.id ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</optgroup>`).join('')}`;
+  function desenhar() {
+    const total = lidas ? lidas.reduce((a, f) => a + f.itens.length, 0) : 0;
+    const t = tela('Copiar a ficha', `<p class="muted" style="margin:2px 0 12px">Cole a ficha que o professor mandou, ou digite. <b style="color:var(--ink)">Uma linha por exercício.</b> Para treinos A, B, C, D, E…, escreva "Treino A", "Treino B" antes de cada parte.</p>
+      <label class="campo"><textarea id="txt" style="min-height:190px;font-size:15px" placeholder="${esc(EXEMPLO_FICHA)}">${esc(texto)}</textarea></label>
+      <div class="dois" style="margin-top:10px"><button class="btn" id="exemplo">Ver exemplo</button><button class="btn pri" id="ler">Ler ficha</button></div>
+      ${lidas ? (lidas.length ? `<div class="rot">O app entendeu · ${lidas.length} ${lidas.length === 1 ? 'ficha' : 'fichas'}, ${total} exercícios</div>
+        <p class="muted" style="font-size:13.5px;margin:-2px 0 10px">Confira. Se algum exercício não for o certo, troque na lista.</p>
+        ${lidas.map((f, fi) => `<div class="cl-f"><input class="cl-nome" data-fn="${fi}" value="${esc(f.nome)}">
+          ${f.itens.map((it, ii) => `<div class="cl-l" data-f="${fi}" data-i="${ii}">
+            <span class="cl-st ${it.id ? 'ok' : 'novo'}">${it.id ? '✓' : '+'}</span>
+            <div class="cl-info"><select data-k="id">${it.id ? '' : `<option value="" selected>Novo: ${esc(it.nome)}</option>`}${opcoesEx(it.id)}</select>
+              ${it.id ? '' : `<select data-k="g" class="cl-g">${GRUPOS.filter(([g]) => g !== 'cardio').map(([g, n]) => `<option value="${g}" ${it.g === g ? 'selected' : ''}>${n}</option>`).join('')}</select>`}
+              <div class="fx-p"><label><input data-k="s" inputmode="numeric" value="${it.s}">séries</label><label><input data-k="r" inputmode="numeric" value="${it.r}">${it.tempo ? 'seg' : 'reps'}</label><label><input data-k="kg" inputmode="decimal" value="${it.kg ? fmtN(it.kg) : ''}" placeholder="0">kg</label></div></div>
+            <button class="cl-x" data-tira aria-label="Tirar">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>`).join('')}</div>`).join('')}
+        ${db.fichas.length ? `<label class="cl-ap"><input type="checkbox" id="apagar" ${apagarExemplo ? 'checked' : ''}> Apagar as fichas que já estão no app (${db.fichas.map(f => esc(f.nome.split(' · ')[0])).join(', ')})</label>` : ''}
+        <div class="salvar"><div class="in"><button class="btn" id="cancelar">Cancelar</button><button class="btn pri" id="criar">${IC.check}Criar ${lidas.length === 1 ? 'ficha' : lidas.length + ' fichas'}</button></div></div>`
+        : '<div class="dica">Não achei exercícios no texto. Confira se cada exercício está numa linha, como no exemplo.</div>') : ''}`,
+      { voltar: '#/fichas' });
+    $('#txt', t).oninput = e => { texto = e.target.value; };
+    $('#exemplo', t).onclick = () => { texto = EXEMPLO_FICHA; lidas = null; desenhar(); };
+    $('#ler', t).onclick = () => { if (!texto.trim()) { toast('Cole ou digite a sua ficha'); $('#txt').focus(); return; } lidas = lerFicha(texto); desenhar(); setTimeout(() => $('.rot:last-of-type')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); };
+    if (!lidas) return;
+    t.addEventListener('input', e => {
+      if (e.target.dataset.fn) { lidas[+e.target.dataset.fn].nome = e.target.value; return; }
+      const l = e.target.closest('.cl-l'), k = e.target.dataset.k; if (!l || !k) return;
+      const it = lidas[+l.dataset.f].itens[+l.dataset.i];
+      if (k === 'id') { it.id = e.target.value || null; if (it.id) { const ex = exDe(it.id); it.g = ex.g; } desenhar(); }
+      else if (k === 'g') it.g = e.target.value;
+      else it[k] = num(e.target.value);
+    });
+    t.addEventListener('click', e => {
+      const x = e.target.closest('[data-tira]'); if (!x) return;
+      const l = x.closest('.cl-l'); lidas[+l.dataset.f].itens.splice(+l.dataset.i, 1); lidas = lidas.filter(f => f.itens.length); desenhar();
+    });
+    $('#apagar', t)?.addEventListener('change', e => { apagarExemplo = e.target.checked; });
+    $('#cancelar', t).onclick = () => { if (passos > 1) history.back(); else location.hash = '#/fichas'; };
+    $('#criar', t).onclick = () => {
+      if (!lidas.length) return;
+      if (apagarExemplo) { db.fichas = []; db.fichaAtual = null; }
+      for (const f of lidas) {
+        const exs = [];
+        for (const it of f.itens) {
+          let ex = it.id && exDe(it.id);
+          if (!ex) { ex = { id: uid(), g: it.g, nome: it.nome, s: 3, r: 12, kg: 0, desc: 60, tempo: 0, obs: '' }; db.exs.push(ex); }
+          ex.s = Math.max(1, Math.min(12, Math.round(it.s) || 3)); ex.r = Math.max(0, Math.round(it.r) || 12); ex.kg = Math.max(0, it.kg || 0);
+          if (it.tempo) ex.tempo = it.r;
+          if (!exs.includes(ex.id)) exs.push(ex.id);
+        }
+        db.fichas.push({ id: uid(), nome: (f.nome || 'Meu treino').trim(), exs });
+      }
+      salvar(); vibrar([40, 60, 40]); toast(`Pronto! ${lidas.length} ${lidas.length === 1 ? 'ficha criada' : 'fichas criadas'} 💪`); location.replace('#/fichas');
+    };
+  }
+  desenhar();
 }
 function telaFicha(id) {
   const f = db.fichas.find(x => x.id === id); if (!f) { location.replace('#/fichas'); return; }
