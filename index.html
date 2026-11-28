@@ -250,6 +250,21 @@ main{position:relative;z-index:1}
 .segm a{text-align:center;padding:9px 4px;border-radius:999px;font-size:13.5px;font-weight:600;background:var(--glass);border:1px solid var(--glass-bd);color:var(--muted);transition:transform 160ms var(--ease-out)}
 .segm a:active{transform:scale(.96)}
 .segm a.on{background:linear-gradient(180deg,#ff4c4c,#d0101c);border-color:transparent;color:#fff;box-shadow:0 0 16px rgba(var(--glow),.55)}
+/* montar ficha */
+.fx{display:flex;flex-direction:column;gap:8px}
+.fx-l{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:var(--glass);border:1px solid var(--glass-bd)}
+.fx-n{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;color:#fff;background:linear-gradient(180deg,#ff4c4c,#d0101c);box-shadow:0 0 10px rgba(var(--glow),.55)}
+.fx-l .mini{width:40px;height:40px}
+.fx-info{flex:1;min-width:0}
+.fx-info .t{font-weight:600;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-p{display:flex;gap:5px;margin-top:6px}
+.fx-p label{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--muted)}
+.fx-p input{width:38px;height:34px;border:0;border-radius:9px;background:var(--soft);text-align:center;font-weight:700;font-size:15px;outline:none}
+.fx-p input:focus{box-shadow:0 0 0 2px var(--pri)}
+.fx-bt{display:flex;flex-direction:column;gap:4px}
+.fx-bt button{width:34px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--muted);background:var(--soft)}
+.fx-bt button:disabled{opacity:.3}
+.fx-bt svg{width:18px;height:18px}
 /* aparelhos */
 .busca-ap{position:relative;display:block}
 .busca-ap svg{position:absolute;left:13px;top:13px;color:var(--faint)}
@@ -586,7 +601,8 @@ function tela(titulo, html, { voltar = null, acao = '' } = {}) {
   const v = $('#voltar'); v.hidden = !voltar;
   v.onclick = () => { if (passos > 1) history.back(); else location.hash = voltar; };
   $('#topo-acao').innerHTML = acao;
-  const t = $('#tela'); t.innerHTML = html;
+  // troca o <main> por um novo a cada tela: assim os "ouvintes" de toque da tela anterior não se acumulam
+  const velho = $('#tela'), t = velho.cloneNode(false); velho.replaceWith(t); t.innerHTML = html;
   // entrada em cascata só quando muda de tela (não a cada clique dentro dela)
   t.classList.remove('entra');
   if (animar) { void t.offsetWidth; t.classList.add('entra'); }
@@ -843,28 +859,73 @@ function telaEditarFicha(id) {
   if (id && !orig) { location.replace('#/fichas'); return; }
   const letra = String.fromCharCode(65 + db.fichas.length);
   const r = orig ? structuredClone(orig) : { id: uid(), nome: 'Treino ' + letra, exs: [] };
-  const t = tela(orig ? 'Editar ficha' : 'Nova ficha', `<form class="form" id="f" onsubmit="return false">
-      <label class="campo"><span>Nome da ficha</span><input name="nome" value="${esc(r.nome)}"></label></form>
-    <p class="muted" style="margin-top:14px;font-size:14px">Toque nos exercícios na ordem em que vai fazer.</p>
-    ${GRUPOS.filter(([g]) => g !== 'cardio').map(([g, n]) => `<div class="rot">${n}</div><div class="chips">${db.exs.filter(e => e.g === g).map(e => `<button class="chip ${r.exs.includes(e.id) ? 'on' : ''}" data-ex="${e.id}">${r.exs.includes(e.id) ? (r.exs.indexOf(e.id) + 1) + '. ' : ''}${esc(e.nome)}</button>`).join('')}</div>`).join('')}
-    ${orig ? `<button class="lnk perigo" id="excluir" style="margin-top:22px">${IC.lixo}Excluir ficha</button>` : ''}
-    <div class="salvar"><div class="in"><button class="btn" id="cancelar">Cancelar</button><button class="btn pri" id="ok">Salvar</button></div></div>`, { voltar: orig ? '#/ficha/' + id : '#/fichas' });
-  $('[name=nome]', t).oninput = e => r.nome = e.target.value;
-  const marcar = () => $$('[data-ex]', t).forEach(b => { const i = r.exs.indexOf(b.dataset.ex), e = exDe(b.dataset.ex); b.classList.toggle('on', i >= 0); b.textContent = (i >= 0 ? (i + 1) + '. ' : '') + e.nome; });
-  t.addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (!b) return; const x = b.dataset.ex; r.exs = r.exs.includes(x) ? r.exs.filter(y => y !== x) : [...r.exs, x]; marcar(); });
-  $('#cancelar').onclick = () => history.back();
-  $('#ok').onclick = () => {
-    r.nome = r.nome.trim(); if (!r.nome) { toast('Dê um nome à ficha'); return; }
-    if (!r.exs.length) { toast('Escolha ao menos um exercício'); return; }
-    if (orig) db.fichas[db.fichas.findIndex(x => x.id === r.id)] = r; else db.fichas.push(r);
-    salvar(); toast('Ficha salva'); location.replace('#/ficha/' + r.id);
-  };
-  $('#excluir', t)?.addEventListener('click', async () => {
+  const pres = {}; // séries/reps/carga alteradas aqui, aplicadas ao salvar
+  const P = id => pres[id] || (() => { const e = exDe(id); return { s: e.s, r: e.r, kg: e.kg }; })();
+  let mudou = false;
+  const sair = async () => { if (mudou && !await confirmar('Você fez mudanças nesta ficha. Sair sem salvar?', { titulo: 'Sair sem salvar', ok: 'Sair sem salvar', perigo: true })) return; if (passos > 1) history.back(); else location.hash = orig ? '#/ficha/' + id : '#/fichas'; };
+  function desenhar() {
+    const y = scrollY;
+    const t = tela(orig ? 'Editar ficha' : 'Nova ficha', `<form class="form" id="f" onsubmit="return false">
+        <label class="campo"><span>Nome da ficha</span><input name="nome" value="${esc(r.nome)}" placeholder="Ex.: Full body"></label></form>
+      <div class="rot">Sua ficha · ${r.exs.length} ${r.exs.length === 1 ? 'exercício' : 'exercícios'}</div>
+      ${r.exs.length ? `<div class="fx">${r.exs.map((id, i) => { const e = exDe(id), p = P(id); return e ? `<div class="fx-l" data-i="${i}">
+          <b class="fx-n">${i + 1}</b><span class="mini"><img src="img/${e.g}.webp" alt=""></span>
+          <div class="fx-info"><div class="t">${esc(e.nome)}</div>
+            <div class="fx-p"><label><input data-p="s" inputmode="numeric" value="${p.s}">séries</label><label><input data-p="r" inputmode="numeric" value="${p.r}">reps</label><label><input data-p="kg" inputmode="decimal" value="${p.kg ? fmtN(p.kg) : ''}" placeholder="0">kg</label></div></div>
+          <div class="fx-bt"><button data-sobe="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>${svg('<path d="M6 15l6-6 6 6"/>')}</button><button data-tira="${i}" aria-label="Tirar da ficha">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div></div>` : ''; }).join('')}</div>`
+        : '<div class="dica" style="margin-top:0">Toque nos exercícios abaixo, na ordem em que você faz. Eles aparecem aqui, e você ajusta séries, repetições e carga.</div>'}
+      <button class="btn bloco" id="novo-ex" style="margin-top:12px">${IC.mais}Exercício que não está na lista</button>
+      <div class="rot" style="margin-top:26px">Escolha os exercícios</div>
+      ${GRUPOS.filter(([g]) => g !== 'cardio').map(([g, n]) => `<div class="rot" style="margin-top:14px">${n}</div><div class="chips">${db.exs.filter(e => e.g === g).map(e => { const i = r.exs.indexOf(e.id); return `<button class="chip ${i >= 0 ? 'on' : ''}" data-ex="${e.id}">${i >= 0 ? (i + 1) + '. ' : ''}${esc(e.nome)}</button>`; }).join('')}</div>`).join('')}
+      ${orig ? `<button class="lnk perigo" id="excluir" style="margin-top:22px">${IC.lixo}Excluir ficha</button>` : ''}
+      <div class="salvar"><div class="in"><button class="btn" id="cancelar">Cancelar</button><button class="btn pri" id="ok">${IC.check}Salvar ficha${r.exs.length ? ` (${r.exs.length})` : ''}</button></div></div>`, { voltar: orig ? '#/ficha/' + id : '#/fichas' });
+    scrollTo(0, y);
+    $('#voltar').onclick = sair;
+    $('[name=nome]', t).oninput = e => { r.nome = e.target.value; mudou = true; };
+    t.addEventListener('click', async e => {
+      const b = e.target.closest('[data-ex]'), sobe = e.target.closest('[data-sobe]'), tira = e.target.closest('[data-tira]');
+      if (b) { const x = b.dataset.ex; r.exs = r.exs.includes(x) ? r.exs.filter(z => z !== x) : [...r.exs, x]; mudou = true; vibrar(15); desenhar(); }
+      else if (sobe) { const i = +sobe.dataset.sobe; [r.exs[i - 1], r.exs[i]] = [r.exs[i], r.exs[i - 1]]; mudou = true; desenhar(); }
+      else if (tira) { r.exs.splice(+tira.dataset.tira, 1); mudou = true; desenhar(); }
+    });
+    t.addEventListener('input', e => {
+      const k = e.target.dataset.p; if (!k) return;
+      const id = r.exs[+e.target.closest('[data-i]').dataset.i]; pres[id] = { ...P(id), [k]: num(e.target.value) }; mudou = true;
+    });
+    $('#novo-ex', t).onclick = () => {
+      const f = janela(`<h3>Novo exercício</h3><p>Ele entra na ficha e fica salvo no grupo escolhido.</p>
+        <div class="form"><label class="campo"><span>Nome</span><input id="nx-nome" placeholder="Ex.: Supino com halteres"></label>
+        <label class="campo"><span>Grupo muscular</span><select id="nx-g">${GRUPOS.filter(([g]) => g !== 'cardio').map(([g, n]) => `<option value="${g}">${n}</option>`).join('')}</select></label>
+        <div class="bts"><button class="btn" data-r="0">Cancelar</button><button class="btn pri" data-r="1">Adicionar</button></div></div>`);
+      $('#nx-nome', f).focus();
+      f.addEventListener('click', e => {
+        const b = e.target.closest('[data-r]'); if (!b && e.target !== f) return;
+        if (b?.dataset.r === '1') {
+          const nome = $('#nx-nome', f).value.trim(); if (!nome) { toast('Dê um nome ao exercício'); return; }
+          const ex = { id: uid(), g: $('#nx-g', f).value, nome, s: 3, r: 12, kg: 0, desc: 60, tempo: 0, obs: '' };
+          db.exs.push(ex); salvar(); r.exs.push(ex.id); mudou = true;
+        }
+        f.remove(); desenhar();
+      });
+    };
+    $('#cancelar').onclick = sair;
+    $('#excluir', t)?.addEventListener('click', () => excluirFicha());
+    $('#ok').onclick = () => {
+      r.nome = r.nome.trim(); if (!r.nome) { toast('Dê um nome à ficha'); $('[name=nome]').focus(); return; }
+      if (!r.exs.length) { toast('Escolha ao menos um exercício'); return; }
+      for (const [eid, p] of Object.entries(pres)) { const e = exDe(eid); if (e) { e.s = Math.max(1, Math.min(12, Math.round(p.s) || 1)); e.r = Math.max(0, Math.round(p.r)); e.kg = Math.max(0, p.kg); } }
+      if (orig) db.fichas[db.fichas.findIndex(x => x.id === r.id)] = r; else db.fichas.push(r);
+      salvar(); mudou = false; toast(`Ficha salva ✓ ${r.exs.length} exercícios`); location.replace('#/ficha/' + r.id);
+    };
+  }
+  excluirFicha = async () => {
     if (!await confirmar(`Excluir a ficha "${r.nome}"? Os exercícios e o histórico continuam.`, { titulo: 'Excluir ficha', ok: 'Excluir', perigo: true })) return;
     db.fichas = db.fichas.filter(x => x.id !== r.id); if (db.fichaAtual?.id === r.id) db.fichaAtual = null;
     salvar(); location.replace('#/fichas');
-  });
+  };
+  desenhar();
 }
+let excluirFicha = null;
 
 /* ================= Calendário ================= */
 function telaCalendario() {
