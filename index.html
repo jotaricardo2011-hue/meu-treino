@@ -475,11 +475,7 @@ let db;
 function semear() {
   db.exs = [];
   for (const [g, l] of Object.entries(PADRAO)) l.forEach(([nome, s, r, desc, tempo = 0], i) => db.exs.push({ id: g + '-' + i, g, nome, s, r, kg: 0, desc, tempo, obs: '' }));
-  db.fichas = [
-    { id: 'fa', nome: 'Treino A · Peito e tríceps', exs: ['peito-0', 'peito-1', 'peito-2', 'triceps-0', 'triceps-1', 'abdominal-0'] },
-    { id: 'fb', nome: 'Treino B · Costas e bíceps', exs: ['costas-0', 'costas-1', 'costas-2', 'biceps-0', 'biceps-1', 'antebraco-0'] },
-    { id: 'fc', nome: 'Treino C · Pernas e ombro', exs: ['perna-0', 'perna-1', 'posterior-0', 'gluteos-0', 'panturrilha-0', 'ombro-0', 'ombro-1'] },
-  ];
+  db.fichas = []; // começa sem fichas: o aluno monta o próprio treino (as de exemplo confundiam)
 }
 function carregar() {
   try { db = JSON.parse(LS.get(CHAVE) || 'null'); } catch (e) { db = null; }
@@ -487,6 +483,19 @@ function carregar() {
   if (!Array.isArray(db.exs)) semear();
   db.nome ??= ''; db.tema ??= 'dark'; db.som ??= true; db.fichas ??= []; db.logs ??= []; db.corpo ??= [];
   db.crono ??= null; db.fichaAtual ??= null; db.meta ??= 4; db.icones ??= 'brilho'; db.modo ??= 'musc'; db.ultimoBackup ??= null;
+  // quem já tinha o app: tira as fichas de exemplo que nunca foram mexidas
+  if (!db.semExemplos) {
+    const SEMENTE = { fa: 'peito-0,peito-1,peito-2,triceps-0,triceps-1,abdominal-0', fb: 'costas-0,costas-1,costas-2,biceps-0,biceps-1,antebraco-0', fc: 'perna-0,perna-1,posterior-0,gluteos-0,panturrilha-0,ombro-0,ombro-1' };
+    db.fichas = db.fichas.filter(f => !(SEMENTE[f.id] && f.exs.join(',') === SEMENTE[f.id]));
+    if (db.fichaAtual && !db.fichas.some(f => f.id === db.fichaAtual.id)) db.fichaAtual = null;
+    db.semExemplos = true;
+  }
+}
+// próxima letra livre: Treino A, B, C, D, E…
+function proximaLetra() {
+  const usadas = new Set(db.fichas.map(f => (f.nome.match(/^treino\s+([a-z])\b/i) || [])[1]?.toUpperCase()).filter(Boolean));
+  for (let i = 0; i < 26; i++) { const l = String.fromCharCode(65 + i); if (!usadas.has(l)) return l; }
+  return String(db.fichas.length + 1);
 }
 function salvar() { db.v = 1; if (!LS.set(CHAVE, JSON.stringify(db))) toast('Não deu para salvar: a memória do aparelho está cheia'); }
 function aplicarTema() {
@@ -1012,12 +1021,20 @@ function telaFicha(id) {
     <div class="rot">Exercícios</div>
     ${exs.map(e => { const n = feitoHoje(e.id); return `<a class="linha" href="#/ex/${e.id}"><span class="mini"><img src="img/${e.g}.webp" alt=""></span><div class="info"><div class="t">${esc(e.nome)}</div><div class="s">${n ? `<span class="azul">${n} de ${e.s} séries feitas hoje</span>` : esc(resumoPresc(e))}</div></div>${n >= e.s ? FEITO : SETA}</a>`; }).join('') || '<div class="vazio"><b>Ficha vazia</b>Toque no lápis para escolher os exercícios.</div>'}`,
     { voltar: '#/fichas', acao: `<a class="ic" href="#/ficha/${id}/editar" aria-label="Editar ficha">${IC.editar}</a>` });
+  t.insertAdjacentHTML('beforeend', `<button class="btn bloco" id="outra" style="margin-top:22px;border:1px dashed var(--glass-bd)">${IC.mais}Adicionar outro treino (Treino ${proximaLetra()})</button>
+    <button class="lnk perigo" id="apagar-ficha" style="margin:18px auto 0;display:flex">${IC.lixo}Excluir este treino</button>`);
+  $('#outra', t).onclick = opcoesNovoTreino;
+  $('#apagar-ficha', t).onclick = async () => {
+    if (!await confirmar(`Excluir "${f.nome}"? Os exercícios e o histórico de cargas continuam salvos.`, { titulo: 'Excluir treino', ok: 'Excluir', perigo: true })) return;
+    db.fichas = db.fichas.filter(x => x.id !== id); if (db.fichaAtual?.id === id) db.fichaAtual = null;
+    salvar(); toast('Treino excluído'); location.replace('#/fichas');
+  };
   $('#comecar', t)?.addEventListener('click', () => { db.fichaAtual = { id, data: hoje }; salvar(); audio(); toast('Bom treino! 💪'); telaFicha(id); });
 }
 function telaEditarFicha(id) {
   const orig = id && db.fichas.find(x => x.id === id);
   if (id && !orig) { location.replace('#/fichas'); return; }
-  const letra = String.fromCharCode(65 + db.fichas.length);
+  const letra = proximaLetra();
   const r = orig ? structuredClone(orig) : { id: uid(), nome: 'Treino ' + letra, exs: [] };
   const pres = {}; // séries/reps/carga alteradas aqui, aplicadas ao salvar
   const P = id => pres[id] || (() => { const e = exDe(id); return { s: e.s, r: e.r, kg: e.kg }; })();
@@ -1075,7 +1092,25 @@ function telaEditarFicha(id) {
       if (!r.exs.length) { toast('Escolha ao menos um exercício'); return; }
       for (const [eid, p] of Object.entries(pres)) { const e = exDe(eid); if (e) { e.s = Math.max(1, Math.min(12, Math.round(p.s) || 1)); e.r = Math.max(0, Math.round(p.r)); e.kg = Math.max(0, p.kg); } }
       if (orig) db.fichas[db.fichas.findIndex(x => x.id === r.id)] = r; else db.fichas.push(r);
-      salvar(); mudou = false; toast(`Ficha salva ✓ ${r.exs.length} exercícios`); location.replace('#/ficha/' + r.id);
+      salvar(); mudou = false;
+      if (orig) { toast(`Ficha salva ✓ ${r.exs.length} exercícios`); location.replace('#/ficha/' + r.id); return; }
+      // ficha nova: volta para a aba Treino e oferece montar a próxima
+      location.replace('#/fichas');
+      const prox = proximaLetra();
+      setTimeout(() => {
+        vibrar([40, 60, 40]);
+        const f = janela(`<div class="festa" style="padding-top:2px"><div class="trofeu" style="font-size:54px">✅</div><h3 style="font-size:22px!important">${esc(r.nome)} salvo!</h3>
+          <p>${r.exs.length} exercícios. Você treina com mais de uma ficha?</p>
+          <div class="form"><button class="btn pri bloco" data-r="nova">${IC.mais}Montar o Treino ${prox}</button>
+          <button class="btn bloco" data-r="colar">Copiar a ficha da academia</button>
+          <button class="btn bloco" data-r="0" style="background:none">Não, é só essa</button></div></div>`);
+        f.addEventListener('click', e => {
+          const b = e.target.closest('[data-r]'); if (!b && e.target !== f) return;
+          f.remove();
+          if (b?.dataset.r === 'nova') location.hash = '#/ficha/nova';
+          else if (b?.dataset.r === 'colar') location.hash = '#/ficha/colar';
+        });
+      }, 150);
     };
   }
   excluirFicha = async () => {
