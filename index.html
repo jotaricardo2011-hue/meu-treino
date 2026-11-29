@@ -470,7 +470,10 @@ const MEDIDAS = [['peso', 'Peso', 'kg'], ['braco', 'Braço', 'cm'], ['peito', 'P
 
 /* ================= dados (ficam só no aparelho) =================
    Uma chave só no localStorage. NUNCA renomeie depois de entregar. */
-const CHAVE = 'meu_treino';
+// Cada pessoa tem a própria chave: o mesmo aparelho pode abrir o link de várias pessoas sem misturar os treinos.
+// 'meu_treino' fica com quem já usava o app; as outras pessoas ganham 'meu_treino:<nome>'.
+const BASE_CHAVE = 'meu_treino', CHAVE_ATUAL = 'meu_treino_atual';
+let CHAVE = BASE_CHAVE;
 let db;
 function semear() {
   db.exs = [];
@@ -1631,6 +1634,7 @@ function telaAparelho(id) {
 function telaAjustes() {
   const t = tela('Ajustes', `<div class="form" style="margin-top:6px">
       <div class="campo"><span>App personalizado para</span><div class="dica" style="margin:0;display:flex;align-items:center;gap:10px">🔒 <b>${esc(db.nome)}</b></div></div>
+      ${(() => { const ps = perfisDoAparelho().filter(p => norm(p.nome) !== norm(db.nome)); return ps.length ? `<div class="campo"><span>Outras pessoas neste aparelho (cada uma com os próprios treinos)</span><div class="chips">${ps.map(p => `<button class="chip" data-perfil="${esc(p.chave)}">${esc(p.nome)} · ${(() => { let n = 0; try { n = JSON.parse(localStorage.getItem(p.chave)).fichas.length; } catch (e) {} return n + (n === 1 ? ' treino' : ' treinos'); })()}</button>`).join('')}</div></div>` : ''; })()}
       <div class="campo"><span>Aparência</span><div class="sub" style="margin:0">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([k, v]) => `<button data-tema="${k}" class="${db.tema === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="campo"><span>Som no fim do descanso</span><div class="sub" style="margin:0">${[[true, 'Ligado'], [false, 'Desligado']].map(([k, v]) => `<button data-som="${k}" class="${db.som === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="campo"><span>Estilo dos ícones</span><div class="sub" style="margin:0">${[['vidro', 'Vidro'], ['brilho', 'Brilho']].map(([k, v]) => `<button data-icones="${k}" class="${db.icones === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
@@ -1641,11 +1645,27 @@ function telaAjustes() {
     <div class="form"><button class="btn pri bloco" id="backup">Fazer cópia de segurança</button>
       <label class="btn bloco" for="restaurar">Restaurar uma cópia</label><input type="file" id="restaurar" accept="application/json,.json" hidden></div>`, { voltar: '#/inicio' });
   $$('[data-tema]', t).forEach(b => b.onclick = () => { db.tema = b.dataset.tema; salvar(); aplicarTema(); telaAjustes(); });
+  $$('[data-perfil]', t).forEach(b => b.onclick = () => {
+    const chave = b.dataset.perfil; let d; try { d = JSON.parse(localStorage.getItem(chave)); } catch (e) { return; }
+    menu([
+      { txt: `Abrir o app de ${d.licenca.nome}`, sub: 'Mostra os treinos dessa pessoa', fn: () => { location.href = './?c=' + encodeURIComponent(d.licenca.c); } },
+      { txt: `Trazer os treinos para ${db.nome}`, sub: `As ${d.fichas.length} fichas, cargas e histórico de ${d.licenca.nome} passam para você`, fn: async () => {
+        if (!await confirmar(`Os treinos guardados com o nome ${d.licenca.nome} vão passar para ${db.nome}, e o perfil de ${d.licenca.nome} sai deste aparelho.`, { titulo: 'Trazer os treinos', ok: 'Trazer' })) return;
+        const ids = new Set(db.exs.map(e => e.id));
+        d.exs.forEach(e => { if (!ids.has(e.id)) db.exs.push(e); else { const m = exDe(e.id); if (m) Object.assign(m, { s: e.s, r: e.r, kg: e.kg, desc: e.desc, tempo: e.tempo }); } });
+        const fids = new Set(db.fichas.map(f => f.id)); d.fichas.forEach(f => { if (!fids.has(f.id)) db.fichas.push(f); });
+        const lids = new Set(db.logs.map(l => l.id)); d.logs.forEach(l => { if (!lids.has(l.id)) db.logs.push(l); });
+        const cids = new Set(db.corpo.map(c => c.id)); (d.corpo || []).forEach(c => { if (!cids.has(c.id)) db.corpo.push(c); });
+        if (!db.fichaAtual && d.fichaAtual) db.fichaAtual = d.fichaAtual;
+        salvar(); localStorage.removeItem(chave); toast('Treinos trazidos 💪'); telaAjustes();
+      } },
+    ], d.licenca.nome);
+  });
   $$('[data-icones]', t).forEach(b => b.onclick = () => { db.icones = b.dataset.icones; salvar(); aplicarTema(); telaAjustes(); });
   $('#meta', t).onchange =e => { db.meta = +e.target.value; salvar(); toast('Meta salva'); };
   $$('[data-som]', t).forEach(b => b.onclick = () => { db.som = b.dataset.som === 'true'; salvar(); if (db.som) beep(); telaAjustes(); });
   $('#backup', t).onclick = async () => {
-    const dados = JSON.stringify({ ...db, app: CHAVE, exportado: new Date().toISOString() }, null, 1);
+    const dados = JSON.stringify({ ...db, app: BASE_CHAVE, exportado: new Date().toISOString() }, null, 1);
     const nome = `meu-treino-copia-${hojeISO()}.json`, arq = new File([dados], nome, { type: 'application/json' });
     let ok = false;
     if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [arq] })) {
@@ -1658,7 +1678,7 @@ function telaAjustes() {
     const arq = e.target.files[0]; if (!arq) return;
     try {
       const d = JSON.parse(await arq.text());
-      if (d.app !== CHAVE) throw new Error('outro app');
+      if (!String(d.app || '').startsWith(BASE_CHAVE)) throw new Error('outro app');
       if (!await confirmar('A cópia vai substituir tudo o que está no celular agora.', { titulo: 'Restaurar cópia', ok: 'Restaurar' })) return;
       delete d.app; delete d.exportado; d.licenca = db.licenca; d.nome = db.nome; LS.set(CHAVE, JSON.stringify(d)); carregar(); aplicarTema(); toast('Cópia restaurada'); location.hash = '#/inicio';
     } catch (x) { toast('Este arquivo não é uma cópia deste app'); }
@@ -1705,7 +1725,28 @@ function telaBloqueio(motivo) {
     <span class="muted" style="font-size:14px">(19) 97167-9159</span></div>`;
 }
 
+function chaveDoNome(nome) {
+  let legado = null; try { legado = JSON.parse(LS.get(BASE_CHAVE) || 'null'); } catch (e) {}
+  if (!legado || !legado.licenca || norm(legado.licenca.nome) === norm(nome)) return BASE_CHAVE;
+  return BASE_CHAVE + ':' + norm(nome).replace(/[^a-z0-9]+/g, '-');
+}
+// pessoas que já abriram o app neste aparelho
+function perfisDoAparelho() {
+  const lista = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i); if (k !== BASE_CHAVE && !k.startsWith(BASE_CHAVE + ':')) continue;
+    try { const d = JSON.parse(localStorage.getItem(k)); if (d?.licenca?.c) lista.push({ chave: k, nome: d.licenca.nome, c: d.licenca.c }); } catch (e) {}
+  }
+  return lista;
+}
+function escolherPerfil() {
+  const c = new URLSearchParams(location.search).get('c');
+  const nome = c != null ? nomeDoCodigo(c) : LS.get(CHAVE_ATUAL);
+  if (nome) { CHAVE = chaveDoNome(nome); LS.set(CHAVE_ATUAL, nome); }
+}
+
 /* ================= início ================= */
+escolherPerfil();
 carregar();
 const LICENCA = conferirLicenca();
 salvar(); aplicarTema();
