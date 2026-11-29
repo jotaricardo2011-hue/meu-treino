@@ -1716,7 +1716,22 @@ else {
   rotear();
 }
 try { navigator.storage?.persist?.(); } catch (e) {}
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  // procura versão nova ao abrir e toda vez que o app volta para a tela (voltar pelos "recentes" não recarrega a página)
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+  // quando a versão nova assume, recarrega sozinho, mas nunca no meio de um timer ou de um formulário
+  let recarregou = false;
+  const tinhaControle = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (recarregou || !tinhaControle) return;
+    const ocupado = timer || (wodT && wodT.fase !== 'fim') || /\/(nova|editar|colar)|#\/wod\/|\/ex\/novo/.test(location.hash) || $('.fundo');
+    if (ocupado) { toast('Atualização pronta: feche e abra o app para ver'); return; }
+    recarregou = true; location.reload();
+  });
+}
 </script>
 </body>
 </html>
