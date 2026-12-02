@@ -681,6 +681,12 @@ function rotear() {
 addEventListener('hashchange', () => { if (!document.body.classList.contains('bloq')) rotear(); });
 
 /* ================= Início ================= */
+// aviso quando o aparelho está mostrando o app de outra pessoa (aberto pelo link dela)
+function avisoOutraPessoa() {
+  const dono = donoDoAparelho();
+  if (!dono || CHAVE === BASE_CHAVE) return '';
+  return `<a class="pilula" href="./?c=${encodeURIComponent(dono.c)}" style="margin-top:12px">👤<span style="flex:1">Você está vendo o app de ${esc(db.nome)}</span><b>Voltar para ${esc(dono.nome)}</b></a>`;
+}
 function seletorModo() {
   return `<div class="modos">${[['musc', 'Musculação'], ['cross', 'Cross Training']].map(([k, n]) => `<button class="modo ${db.modo === k ? 'on' : ''}" data-modo="${k}" aria-pressed="${db.modo === k}"><img src="img/modo-${k}.webp" alt=""><span>${n}</span></button>`).join('')}</div>`;
 }
@@ -699,7 +705,7 @@ function telaInicio() {
   const c = db.crono;
   const crono = c && (c.ini || c.acc) ? `<a class="pilula" href="#/cardio/${c.ap}">${AP_IC[c.ap]}<span style="flex:1">${APAR[c.ap].nome} ${c.ini ? 'em andamento' : 'pausado'}</span><span class="num" id="crono-mini">${fmtSeg(cronoSeg())}</span></a>` : '';
   tela('', `<div class="ola"><p class="cap">${fmtData(hojeISO())}</p><h2 style="margin-top:4px">${saud}${db.nome ? ', ' + esc(db.nome) : ''}</h2></div>
-    ${seletorModo()}
+    ${avisoOutraPessoa()}${seletorModo()}
     <div class="hero">${anel(naSemana / db.meta, 92, 9)}<div><div class="big">${naSemana}<small>/${db.meta}</small></div><div class="k">Meta da semana</div>
       <div class="fogo">${seq ? `🔥 ${seq} ${seq === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Comece sua sequência hoje'} <span class="muted" style="font-weight:500">· ${noMes} no mês</span></div></div></div>
     ${crono}${prox}
@@ -897,7 +903,7 @@ const SINONIMOS = [
   [/triceps testa|testa/, 'triceps-1'], [/frances/, 'triceps-2'], [/mergulho|paralela/, 'triceps-3'], [/triceps.*(pulley|corda|polia|barra|cabo)|pulley.*triceps/, 'triceps-0'],
   [/encolhimento.*halter/, 'trapezio-1'], [/encolhimento/, 'trapezio-0'], [/remada alta/, 'trapezio-2'],
   [/abdominal infra|infra/, 'abdominal-1'], [/obliquo/, 'abdominal-2'], [/prancha/, 'abdominal-3'], [/abdominal|abdomen|crunch/, 'abdominal-0'],
-  [/agachamento sumo|sumo/, 'gluteos-3'], [/hack/, 'perna-4'], [/leg ?press|leg 45/, 'perna-1'], [/extensora/, 'perna-2'], [/afundo|passada|bulgaro/, 'perna-3'], [/agachamento/, 'perna-0'],
+  [/agachamento sumo|sumo/, 'gluteos-3'], [/hack/, 'perna-4'], [/leg ?press|leg 45/, 'perna-1'], [/extensora/, 'perna-2'], [/afundo|passada/, 'perna-3'], [/agachamento/, 'perna-0'],
   [/mesa flexora|flexora deitad/, 'posterior-0'], [/cadeira flexora|flexora sentad/, 'posterior-1'], [/flexora em pe/, 'posterior-3'], [/flexora/, 'posterior-0'], [/stiff|terra romeno/, 'posterior-2'],
   [/elevacao pelvica|hip thrust|pelvica/, 'gluteos-0'], [/gluteo.*(polia|cabo)|coice/, 'gluteos-1'], [/abdu(cao|tora)/, 'gluteos-2'],
   [/panturrilha.*sentad|gemeos sentad/, 'panturrilha-1'], [/panturrilha.*leg/, 'panturrilha-2'], [/panturrilha|gemeos/, 'panturrilha-0'],
@@ -913,12 +919,26 @@ const GRUPO_POR_PALAVRA = [
 ];
 const PALAVRAS_FRACAS = new Set(['de', 'da', 'do', 'com', 'na', 'no', 'em', 'e', 'a', 'o', 'as', 'os', 'para', 'c']);
 const palavras = s => norm(s).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !PALAVRAS_FRACAS.has(w));
+// equipamento citado no nome: "com halteres" não pode virar o exercício "com barra" ou "na máquina"
+const EQUIP = [['halter', /halter/], ['barra', /\bbarra\b/], ['maquina', /maquina/], ['polia', /polia|pulley|cabo|corda/], ['smith', /smith/], ['kettlebell', /kettlebell|kettle/]];
+const equipDe = s => new Set(EQUIP.filter(([, re]) => re.test(norm(s))).map(([k]) => k));
+// variações que mudam o exercício: reto × inclinado × declinado, sentado × em pé × deitado
+const VARIACOES = [[/\breto\b/, /inclinad/, /declinad/], [/sentad/, /em pe\b/, /deitad/]];
+const variacaoDe = (s, g) => g.findIndex(re => re.test(norm(s)));
+const conflitoEquip = (a, b) => {
+  const x = equipDe(a), y = equipDe(b);
+  if (x.size && y.size && ![...x].some(k => y.has(k))) return true;
+  return VARIACOES.some(g => { const i = variacaoDe(a, g), j = variacaoDe(b, g); return i >= 0 && j >= 0 && i !== j; });
+};
+const parecido = (a, b) => { const w = palavras(a), we = palavras(b); return w.filter(x => we.includes(x)).length / Math.max(w.length, we.length, 1); };
 function acharExercicio(nome) {
   const n = norm(nome).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   const igual = db.exs.find(e => norm(e.nome).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim() === n); if (igual) return igual.id;
-  for (const [re, id] of SINONIMOS) if (re.test(n) && exDe(id)) return id;
-  const w = palavras(nome); let melhor = null, nota = 0;
-  for (const e of db.exs) { const we = palavras(e.nome), c = w.filter(x => we.includes(x)).length, s = c / Math.max(w.length, we.length); if (s > nota) { nota = s; melhor = e.id; } }
+  // sinônimo só vale para nomes curtos ("Supino", "Leg press") ou bem parecidos, e sem trocar o equipamento
+  const curto = palavras(nome).length <= 2;
+  for (const [re, id] of SINONIMOS) { const e = exDe(id); if (re.test(n) && e && (curto || parecido(nome, e.nome) >= 0.5) && !conflitoEquip(nome, e.nome)) return id; }
+  let melhor = null, nota = 0;
+  for (const e of db.exs) { const s = parecido(nome, e.nome); if (s > nota && !conflitoEquip(nome, e.nome)) { nota = s; melhor = e.id; } }
   return nota >= 0.6 ? melhor : null;
 }
 const grupoDoNome = nome => (GRUPO_POR_PALAVRA.find(([re]) => re.test(norm(nome))) || [0, 'peito'])[1];
@@ -949,7 +969,9 @@ function lerFicha(texto) {
       .replace(/\s+/g, ' ').replace(/^[\s\-–:|,;]+|[\s\-–:|,;]+$/g, '').trim();
     if (!nome || !/[a-z]/i.test(nome)) continue;
     if (!atual) nova('Meu treino');
-    const id = acharExercicio(nome);
+    let id = acharExercicio(nome);
+    // o mesmo exercício duas vezes na ficha? o segundo vira exercício novo com o nome escrito (antes ele sumia)
+    if (id && atual.itens.some(it => it.id === id)) id = null;
     atual.itens.push({ nome: nome[0].toUpperCase() + nome.slice(1), id, g: id ? exDe(id).g : grupoDoNome(nome), s: s || (id ? exDe(id).s : 3), r: r || (id ? exDe(id).r : 12), kg: kg || (id ? exDe(id).kg : 0), tempo });
   }
   return fichas.filter(f => f.itens.length);
@@ -999,11 +1021,17 @@ function telaColar() {
     $('#criar', t).onclick = () => {
       if (!lidas.length) return;
       if (apagarExemplo) { db.fichas = []; db.fichaAtual = null; }
+      const novos = {}; // o mesmo exercício novo em duas fichas vira um só (o histórico de cargas fica junto)
       for (const f of lidas) {
         const exs = [];
         for (const it of f.itens) {
           let ex = it.id && exDe(it.id);
-          if (!ex) { ex = { id: uid(), g: it.g, nome: it.nome, s: 3, r: 12, kg: 0, desc: 60, tempo: 0, obs: '' }; db.exs.push(ex); }
+          if (!ex) {
+            const k = norm(it.nome);
+            ex = novos[k] || db.exs.find(e => norm(e.nome) === k);
+            if (!ex) { ex = { id: uid(), g: it.g, nome: it.nome, s: 3, r: 12, kg: 0, desc: 60, tempo: 0, obs: '' }; db.exs.push(ex); }
+            novos[k] = ex;
+          }
           ex.s = Math.max(1, Math.min(12, Math.round(it.s) || 3)); ex.r = Math.max(0, Math.round(it.r) || 12); ex.kg = Math.max(0, it.kg || 0);
           if (it.tempo) ex.tempo = it.r;
           if (!exs.includes(ex.id)) exs.push(ex.id);
@@ -1278,7 +1306,7 @@ function telaInicioCross() {
   const wodHoje = db.logs.find(l => l.tipo === 'wod' && l.data === hojeISO());
   const rodando = wodT && wodT.fase !== 'fim';
   tela('', `<div class="ola"><p class="cap">${fmtData(hojeISO())}</p><h2 style="margin-top:4px">${saud}${db.nome ? ', ' + esc(db.nome) : ''}</h2></div>
-    ${seletorModo()}
+    ${avisoOutraPessoa()}${seletorModo()}
     <div class="hero">${anel(naSemana / db.meta, 92, 9)}<div><div class="big">${naSemana}<small>/${db.meta}</small></div><div class="k">Treinos na semana</div>
       <div class="fogo">${seq ? `🔥 ${seq} ${seq === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Comece sua sequência hoje'}</div></div></div>
     ${rodando ? `<a class="pilula" href="#/timer/${wodT.tipo}">${IC.relogio}<span style="flex:1">${TIMERS[wodT.tipo].nome} em andamento</span><span class="num" id="wt-mini"></span></a>` : ''}
@@ -1739,9 +1767,14 @@ function perfisDoAparelho() {
   }
   return lista;
 }
+// dono do aparelho = quem usou o app primeiro aqui (a chave 'meu_treino')
+function donoDoAparelho() {
+  try { const d = JSON.parse(LS.get(BASE_CHAVE) || 'null'); return d?.licenca && nomeDoCodigo(d.licenca.c) === d.licenca.nome ? d.licenca : null; } catch (e) { return null; }
+}
 function escolherPerfil() {
   const c = new URLSearchParams(location.search).get('c');
-  const nome = c != null ? nomeDoCodigo(c) : LS.get(CHAVE_ATUAL);
+  // com link: abre a pessoa do link; pelo ícone (sem link): abre sempre o dono do aparelho
+  const nome = c != null ? nomeDoCodigo(c) : (donoDoAparelho()?.nome || LS.get(CHAVE_ATUAL));
   if (nome) { CHAVE = chaveDoNome(nome); LS.set(CHAVE_ATUAL, nome); }
 }
 
