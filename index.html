@@ -682,11 +682,8 @@ addEventListener('hashchange', () => { if (!document.body.classList.contains('bl
 
 /* ================= Início ================= */
 // aviso quando o aparelho está mostrando o app de outra pessoa (aberto pelo link dela)
-function avisoOutraPessoa() {
-  const dono = donoDoAparelho();
-  if (!dono || CHAVE === BASE_CHAVE) return '';
-  return `<a class="pilula" href="./?c=${encodeURIComponent(dono.c)}" style="margin-top:12px">👤<span style="flex:1">Você está vendo o app de ${esc(db.nome)}</span><b>Voltar para ${esc(dono.nome)}</b></a>`;
-}
+// o app não menciona outras pessoas na tela inicial (pedido do Jota); a troca de pessoa fica só nos Ajustes
+function avisoOutraPessoa() { return ''; }
 function seletorModo() {
   return `<div class="modos">${[['musc', 'Musculação'], ['cross', 'Cross Training']].map(([k, n]) => `<button class="modo ${db.modo === k ? 'on' : ''}" data-modo="${k}" aria-pressed="${db.modo === k}"><img src="img/modo-${k}.webp" alt=""><span>${n}</span></button>`).join('')}</div>`;
 }
@@ -1687,6 +1684,14 @@ function telaAjustes() {
         if (!db.fichaAtual && d.fichaAtual) db.fichaAtual = d.fichaAtual;
         salvar(); localStorage.removeItem(chave); toast('Treinos trazidos 💪'); telaAjustes();
       } },
+      { txt: 'Remover deste aparelho', sub: `Apaga daqui os treinos de ${d.licenca.nome}. Não mexe nos seus.`, perigo: true, ic: IC.lixo, fn: async () => {
+        if (!await confirmar(`Remover ${d.licenca.nome} deste aparelho? Os treinos de ${d.licenca.nome} guardados aqui serão apagados. Os seus continuam.`, { titulo: 'Remover pessoa', ok: 'Remover', perigo: true })) return;
+        localStorage.removeItem(chave);
+        // se era a chave principal, os seus dados passam a morar nela (assim nada fica perdido)
+        if (chave === BASE_CHAVE && CHAVE !== BASE_CHAVE) { localStorage.removeItem(CHAVE); CHAVE = BASE_CHAVE; salvar(); }
+        try { const dono = JSON.parse(LS.get(CHAVE_DONO) || 'null'); if (dono && norm(dono.nome) === norm(d.licenca.nome)) LS.set(CHAVE_DONO, JSON.stringify(db.licenca)); } catch (e) {}
+        toast(`${d.licenca.nome} removido deste aparelho`); telaAjustes();
+      } },
     ], d.licenca.nome);
   });
   $$('[data-icones]', t).forEach(b => b.onclick = () => { db.icones = b.dataset.icones; salvar(); aplicarTema(); telaAjustes(); });
@@ -1767,12 +1772,20 @@ function perfisDoAparelho() {
   }
   return lista;
 }
-// dono do aparelho = quem usou o app primeiro aqui (a chave 'meu_treino')
+// dono do aparelho: guardado em 'meu_treino_dono' (o primeiro link aberto depois desta versão);
+// sem isso, vale quem usou o app primeiro aqui (a chave 'meu_treino')
+const CHAVE_DONO = 'meu_treino_dono';
+const licencaValida = l => l && nomeDoCodigo(l.c) === l.nome ? l : null;
 function donoDoAparelho() {
-  try { const d = JSON.parse(LS.get(BASE_CHAVE) || 'null'); return d?.licenca && nomeDoCodigo(d.licenca.c) === d.licenca.nome ? d.licenca : null; } catch (e) { return null; }
+  try { const d = licencaValida(JSON.parse(LS.get(CHAVE_DONO) || 'null')); if (d) return d; } catch (e) {}
+  try { const d = JSON.parse(LS.get(BASE_CHAVE) || 'null'); return licencaValida(d?.licenca); } catch (e) { return null; }
 }
 function escolherPerfil() {
   const c = new URLSearchParams(location.search).get('c');
+  if (c != null) {
+    const nome = nomeDoCodigo(c);
+    if (nome && !LS.get(CHAVE_DONO)) LS.set(CHAVE_DONO, JSON.stringify({ c, nome })); // primeiro link aberto = dono
+  }
   // com link: abre a pessoa do link; pelo ícone (sem link): abre sempre o dono do aparelho
   const nome = c != null ? nomeDoCodigo(c) : (donoDoAparelho()?.nome || LS.get(CHAVE_ATUAL));
   if (nome) { CHAVE = chaveDoNome(nome); LS.set(CHAVE_ATUAL, nome); }
