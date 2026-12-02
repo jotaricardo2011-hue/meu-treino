@@ -974,8 +974,13 @@ function lerFicha(texto) {
   return fichas.filter(f => f.itens.length);
 }
 const EXEMPLO_FICHA = 'Treino A - Peito e tríceps\nSupino reto 4x10 30kg\nCrucifixo máquina 3x12\nTríceps corda 3x12 20kg\n\nTreino B - Costas e bíceps\nPuxada frontal 4x10 40kg\nRemada baixa 3x12\nRosca direta 3x10 12kg';
+// treino que veio dentro do link (&treino=…): já abre lido, a pessoa só confere e cria
+function treinoDoLink() {
+  const t = new URLSearchParams(location.search).get('treino'); if (!t) return '';
+  try { return decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) { return ''; }
+}
 function telaColar() {
-  let texto = '', lidas = null;
+  let texto = treinoDoLink(), lidas = texto ? lerFicha(texto) : null;
   const soExemplo = () => db.fichas.length && db.fichas.every(f => ['fa', 'fb', 'fc'].includes(f.id));
   let apagarExemplo = soExemplo();
   const opcoesEx = sel => `${GRUPOS.filter(([g]) => g !== 'cardio').map(([g, n]) => `<optgroup label="${n}">${db.exs.filter(e => e.g === g).map(e => `<option value="${e.id}" ${sel === e.id ? 'selected' : ''}>${esc(e.nome)}</option>`).join('')}</optgroup>`).join('')}`;
@@ -1035,7 +1040,10 @@ function telaColar() {
         }
         db.fichas.push({ id: uid(), nome: (f.nome || 'Meu treino').trim(), exs });
       }
-      salvar(); vibrar([40, 60, 40]); toast(`Pronto! ${lidas.length} ${lidas.length === 1 ? 'ficha criada' : 'fichas criadas'} 💪`); location.replace('#/fichas');
+      salvar(); vibrar([40, 60, 40]); toast(`Pronto! ${lidas.length} ${lidas.length === 1 ? 'ficha criada' : 'fichas criadas'} 💪`);
+      // tira o treino do endereço, para não aparecer de novo ao reabrir
+      if (new URLSearchParams(location.search).has('treino')) history.replaceState(null, '', location.pathname + '?c=' + encodeURIComponent(db.licenca.c) + '#/fichas');
+      location.replace('#/fichas');
     };
   }
   desenhar();
@@ -1799,7 +1807,8 @@ salvar(); aplicarTema();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', aplicarTema);
 if (LICENCA !== 'ok') telaBloqueio(LICENCA);
 else {
-  if (!location.hash) location.replace('#/inicio');
+  if (treinoDoLink()) location.replace('#/ficha/colar'); // link com treino dentro: abre direto na conferência
+  else if (!location.hash) location.replace('#/inicio');
   rotear();
 }
 try { navigator.storage?.persist?.(); } catch (e) {}
